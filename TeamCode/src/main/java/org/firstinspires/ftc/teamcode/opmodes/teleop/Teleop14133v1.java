@@ -31,8 +31,8 @@ public class Teleop14133v1 extends RobotOpMode {
             // Right Bumper to launch
             //if (gamepad1.rightBumperWasPressed()) intake.launch3().schedule();
 
-            // Left Bumper to toggle intake
-            //if (gamepad1.leftBumperWasPressed()) intake.toggleIntake().schedule();
+            // Dpad up to toggle intake
+            //if (gamepad2.dpad_upWasPressed()) intake.toggleIntake().schedule();
 
             // X Toggles flywheel on and off
             if (gamepad1.xWasPressed()) flywheel.toggle(); //doesn't need to be scheduled because it directly updates a state
@@ -45,6 +45,32 @@ public class Teleop14133v1 extends RobotOpMode {
 
             // Y to Reset Odometry, intake face in at right corner
             if (gamepad1.y) drivetrain.follower.setPose(new Pose(8, 8, Math.toRadians(180)));
+
+            //gamepad 2 right bumper to launch only one ball
+
+            //gamepad 2 Y to increase launcher speed
+            if (gamepad2.yWasPressed()) 
+                flywheel.setManualAdjust(25);
+
+            //gamepad 2 A to decrease launcher speed
+            if (gamepad2.aWasPressed())
+                flywheel.setManualAdjust(-25);
+
+            //gamepad 2 B to reset manual adjustment
+            if (gamepad2.bWasPressed())
+                flywheel.zeroManualAdjust();
+
+            //gamepad 2 dpad down to put down or up the flower wedge
+
+            //gamepad 1 left stick to move the robot
+
+            //gamepad 1 right stick to rotate the robot
+
+            //gamepad 1 left bumper for turbo
+
+            //gamepad 1 right bumper for turtle
+
+
 
             // Run field centric drive - check to see if AutoHold is activated
             drivetrain.fieldCentricDrive(
