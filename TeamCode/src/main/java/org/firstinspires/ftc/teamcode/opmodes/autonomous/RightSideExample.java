@@ -21,14 +21,14 @@ public class RightSideExample extends RobotOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees(); // to work in degrees!
 
-    private final Pose start = poseFactory.of(47.59 + RobotConstants.SIDE_OFFSET, RobotConstants.FRONT_OFFSET, 270);
+    private final Pose startRight = poseFactory.of(47.59 + RobotConstants.SIDE_OFFSET, RobotConstants.FRONT_OFFSET, 270);
     private final Pose toLaunchPreload = poseFactory.of(58, 14, 270);
     private final Pose toPark = poseFactory.of(6 + RobotConstants.SIDE_OFFSET, 93, 270);
     private final Pose toParkControl1 = poseFactory.of(58, 36, 270);
     private final Pose toParkControl2 = poseFactory.of(6 + RobotConstants.SIDE_OFFSET, 36, 270);
 
     public Path toLaunchPreload() {
-        return line(start, toLaunchPreload).constant(toLaunchPreload);
+        return line(startRight, toLaunchPreload).constant(toLaunchPreload);
     }
 
     public Path toPark() {
@@ -39,7 +39,7 @@ public class RightSideExample extends RobotOpMode {
     public void init() {
         super.init();
 
-        drivetrain.follower.setPose(start);
+        drivetrain.follower.setPose(startRight);
         drivetrain.follower.update();
     }
 
