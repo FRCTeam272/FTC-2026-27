@@ -4,7 +4,7 @@ import com.pedropathing.math.Pose;
 
 public enum ActiveHive {
     RIGHT(new Pose(58, 55)),
-    LEFT(new Pose(58, 85.75)),
+    LEFT(new Pose(58, 141.5 - 55)),
     TRANSITIONING(null),
     UNKNOWN(null);
 

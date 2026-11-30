@@ -7,32 +7,29 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.subsystems.BallSensor;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
+import org.firstinspires.ftc.teamcode.subsystems.FlowerWedge;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.subsystems.Leds;
+import org.firstinspires.ftc.teamcode.subsystems.Vision;
 //import org.firstinspires.ftc.teamcode.subsystems.vision.Vision;
 
 import java.util.List;
 
 public abstract class RobotOpMode extends OpMode {
-    private static Alliance currentAlliance = Alliance.RED;
+
     protected Drivetrain drivetrain;
     //protected Turret turret;
     protected Flywheel flywheel;
-    //protected Intake intake;
+    protected Intake intake;
+    protected FlowerWedge flowerWedge;
     //protected Hood hood;
-    //protected IntakeSensor intakeSensor;
-    //protected Leds leds;
-    //protected Vision vision;
+    protected BallSensor ballSensor;
+    protected Leds leds;
+    protected Vision vision;
     protected Context context;
-
-    protected static Alliance alliance() {
-        return currentAlliance;
-    }
-
-    public static void setAlliance(Alliance alliance) {
-        currentAlliance = alliance;
-    }
 
     private List<LynxModule> hubs;
     private final ElapsedTime loopTimer = new ElapsedTime(ElapsedTime.Resolution.MILLISECONDS);
@@ -45,21 +42,23 @@ public abstract class RobotOpMode extends OpMode {
         drivetrain = new Drivetrain(context);
         //turret = new Turret(context);
         flywheel = new Flywheel(context);
-        //intake = new Intake(context);
+        intake = new Intake(context);
+        flowerWedge = new FlowerWedge(context);
         //hood = new Hood(context);
-        //intakeSensor = new IntakeSensor(context);
-        //leds = new Leds(context);
-        //vision = new Vision(context);
+        ballSensor = new BallSensor(context);
+        leds = new Leds(context);
+        vision = new Vision(context);
 
         schedule(
                 drivetrain.periodic(),
                 //turret.periodic(),
-                flywheel.periodic()
-                //intake.periodic(),
+                flywheel.periodic(),
+                intake.periodic(),
+                flowerWedge.periodic(),
                 //hood.periodic(),
-                //intakeSensor.periodic(),
-                //leds.periodic()
-                //vision.periodic()
+                ballSensor.periodic(intake.getMode()),
+                leds.periodic(intake.getMode()),
+                vision.periodic()
         );
 
         hubs = hardwareMap.getAll(LynxModule.class);
@@ -71,12 +70,14 @@ public abstract class RobotOpMode extends OpMode {
     public void init_loop() {
         context.telemetry.addData("Robot/loop time", loopTimer.milliseconds());
         loopTimer.reset();
-        context.telemetry.addData("Robot/alliance", alliance());
+        context.telemetry.addData("Robot/alliance", RobotConstants.currentAlliance);
 
         telemetry.addData("Press X", "for BLUE Alliance");
         telemetry.addData("Press B", "for RED Alliance");
-        if (gamepad1.x) { setAlliance(Alliance.BLUE); }
-        if (gamepad1.b) { setAlliance(Alliance.RED); }
+        if (gamepad1.x || gamepad2.x) { RobotConstants.currentAlliance = Alliance.BLUE; }
+        if (gamepad1.b || gamepad2.b) { RobotConstants.currentAlliance = Alliance.RED; }
+
+        leds.setAllianceColors();
 
         Scheduler.execute();
         context.telemetry.update();
@@ -87,7 +88,7 @@ public abstract class RobotOpMode extends OpMode {
         loopTimer.reset();
         hubs.forEach(LynxModule::clearBulkCache);
         drivetrain.update(); //updates follower
-        context.telemetry.addData("Robot/alliance", alliance());
+        context.telemetry.addData("Robot/alliance", RobotConstants.currentAlliance);
 
         runnable.run(); // does everything in wraploop - all the controller commands
 
@@ -97,6 +98,6 @@ public abstract class RobotOpMode extends OpMode {
 
     @Override
     public void stop() {
-        drivetrain.close();
+        RobotConstants.currentPose = drivetrain.follower.pose(); //saves current position in file
     }
 }

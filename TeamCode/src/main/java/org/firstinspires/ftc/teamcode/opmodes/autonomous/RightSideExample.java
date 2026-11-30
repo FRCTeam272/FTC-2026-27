@@ -9,10 +9,12 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.api.PoseFactory;
+import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
+import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 
@@ -45,6 +47,7 @@ public class RightSideExample extends RobotOpMode {
 
     /*  AVAILABLE COMMANDS
 
+    say("i am park") -- text to audible speech
     instant(flywheel::on) -- turns on the flywheel at the beginning of the auto
     waitUntil(flywheel::atTarget) -- waits until the flywheel is at the target velocity
     intake.launch3() -- feeds balls into the launcher for 2 seconds
@@ -63,12 +66,12 @@ public class RightSideExample extends RobotOpMode {
     public void start() {
         schedule(
                 sequential(
-                        instant(flywheel::on),
+                        //instant(flywheel::on),
                         follow(drivetrain.follower, toLaunchPreload()),
-                        waitUntil(flywheel::atTarget),
-                        //intake.launch3(),
-                        follow(drivetrain.follower, toPark()),
-                        instant(flywheel::off)
+                        //waitUntil(flywheel::atTarget),
+                        //intake.launch4(),
+                        follow(drivetrain.follower, toPark())
+                        //instant(flywheel::off)
         ));
     }
 
@@ -81,5 +84,9 @@ public class RightSideExample extends RobotOpMode {
         });
 
 
+    }
+
+    private Command say(String something) {
+        return instant(() -> telemetry.speak(something));
     }
 }

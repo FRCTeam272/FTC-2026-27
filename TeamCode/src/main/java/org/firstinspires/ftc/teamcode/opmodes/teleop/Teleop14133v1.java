@@ -2,40 +2,50 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.controllers.ShootingController;
+import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 
 @TeleOp
 public class Teleop14133v1 extends RobotOpMode {
     private ShootingController shootingController;
+    ElapsedTime endGameTimer = new ElapsedTime();
+    boolean endGameSignaled = false;
 
     @Override
     public void init() {
         super.init(); //calls all init() methods in RobotOpMode
 
-        drivetrain.usePreviousStartingPose();
-        //vision.close(); //turns off Vision, frees up CPU
+        drivetrain.follower.setPose(RobotConstants.currentPose);
+        vision.close(); //turns off Vision, frees up CPU
         shootingController = new ShootingController(context, flywheel);
+
     }
 
     @Override
     public void start() {
-
+    endGameTimer.reset();
     }
 
     @Override
     public void loop() {
         wrapLoop(() -> {
 
-            // Right Bumper to launch
-            //if (gamepad1.rightBumperWasPressed()) intake.launch3().schedule();
+            /** GAMEPAD 1 COMMANDS */
 
-            // Dpad up to toggle intake
-            //if (gamepad2.dpad_upWasPressed()) intake.toggleIntake().schedule();
+            // Right Bumper to launch 4
+            if (gamepad1.rightBumperWasPressed()) intake.launch4ByTime().schedule();
 
-            // X Toggles flywheel on and off
-            if (gamepad1.xWasPressed()) flywheel.toggle(); //doesn't need to be scheduled because it directly updates a state
+            // Right Trigger to launch 1
+            if (gamepad1.rightTriggerWasPressed()) intake.launch1ByTime().schedule();
+
+            // Left Bumper to toggle intake on/off
+            if (gamepad1.leftBumperWasPressed()) intake.toggleIntake();
+
+            // Left trigger to reverse intake
+            if (gamepad1.leftTriggerWasPressed()) intake.shortReverse().schedule();
 
             // Auto aim unlocks if the right stick is moved
             if (Math.abs(gamepad1.right_stick_x) >= 0.1) drivetrain.unlockAutoAim();
@@ -43,34 +53,58 @@ public class Teleop14133v1 extends RobotOpMode {
             // A to lock auto aim on the nearest Hive
             if (gamepad1.a) drivetrain.lockAutoAim();
 
-            // Y to Reset Odometry, intake face in at right corner
-            if (gamepad1.y) drivetrain.follower.setPose(new Pose(8, 8, Math.toRadians(180)));
+            // Y to Reset Odometry, back into wall at Center
+            if (gamepad1.yWasPressed()){
+                Pose centerPose = new Pose(RobotConstants.BACK_OFFSET, 141.5/2, Math.toRadians(0));
+                drivetrain.follower.setPose(centerPose);
+            }
 
-            //gamepad 2 right bumper to launch only one ball
+            /** GAMEPAD 2 COMMANDS */
 
-            //gamepad 2 Y to increase launcher speed
+            // X Toggles flywheel on and off
+            if (gamepad2.xWasPressed()) flywheel.toggle(); //doesn't need to be scheduled because it directly updates a state
+
+            //gamepad 2 Y to increase flywheel speed
             if (gamepad2.yWasPressed()) 
                 flywheel.setManualAdjust(25);
 
-            //gamepad 2 A to decrease launcher speed
+            //gamepad 2 A to decrease flywheel speed
             if (gamepad2.aWasPressed())
                 flywheel.setManualAdjust(-25);
 
-            //gamepad 2 B to reset manual adjustment
+            //gamepad 2 B to reset manual adjustment on flywheel
             if (gamepad2.bWasPressed())
                 flywheel.zeroManualAdjust();
 
             //gamepad 2 dpad down to put down or up the flower wedge
+            if (gamepad2.dpadDownWasPressed())
+                flowerWedge.toggle();
 
-            //gamepad 1 left stick to move the robot
+            //gamepad 2 dpad left to toggle Alliance
+            if (gamepad2.dpadLeftWasPressed())
+                leds.allianceToggle().schedule();
 
-            //gamepad 1 right stick to rotate the robot
-
-            //gamepad 1 left bumper for turbo
-
-            //gamepad 1 right bumper for turtle
+            //gamepad 2 dpad right to zero ball count
+            if (gamepad2.dpadRightWasPressed())
+                RobotConstants.clearBallCount();
 
 
+            /** TIMER OR BOOLEAN COMMANDS */
+
+            if (endGameTimer.seconds() > 114 && !endGameSignaled) { //120 seconds in a teleop
+                leds.signalEndgame().schedule();
+                gamepad1.rumble(30);
+                endGameSignaled = true;
+            }
+
+
+            /** GAMEPAD 1 DRIVING COMMANDS */
+
+//            if (gamepad1.left_bumper) {  //gamepad 1 left bumper for turbo
+//                drivetrain.speedScalar = 1.0;
+//            } else if (gamepad1.right_bumper) { //gamepad 1 right bumper for turtle
+//                drivetrain.speedScalar = 0.4;
+//            } else {drivetrain.speedScalar = 0.75;} //regular speed mode
 
             // Run field centric drive - check to see if AutoHold is activated
             drivetrain.fieldCentricDrive(

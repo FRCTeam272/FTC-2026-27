@@ -12,10 +12,10 @@ import com.pedropathing.math.Pose;
 import org.firstinspires.ftc.teamcode.controllers.Interpolation;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.Context;
+import org.firstinspires.ftc.teamcode.util.RobotConstants;
 
 @Config
 public final class Drivetrain implements AutoCloseable {
-    private static Pose poseTransfer; // updates made in Periodic
     public final Follower follower;
     private final Context context;
     public double speedScalar = 0.75;
@@ -27,20 +27,12 @@ public final class Drivetrain implements AutoCloseable {
         follower = Constants.create(context.hardwareMap);
     }
 
-    public static void localize(Pose pose) {
-        poseTransfer = pose;
-    }
-
     public void lockAutoAim() {
         lockAutoAim = true;
     }
 
     public void unlockAutoAim() {
         lockAutoAim = false;
-    }
-
-    public void usePreviousStartingPose() {
-        follower.setPose(poseTransfer);
     }
 
    // Field Centric Manual Drive for use in Teleop
@@ -83,7 +75,7 @@ public final class Drivetrain implements AutoCloseable {
 
     public Command periodic() {
         return infinite(() -> {
-            poseTransfer = follower.pose();
+            RobotConstants.currentPose = follower.pose();
 
             context.addPose("Drivetrain/current", follower.pose());
             context.telemetry.addData("Drivetrain AutoAim locked", lockAutoAim);
@@ -92,6 +84,6 @@ public final class Drivetrain implements AutoCloseable {
 
     @Override
     public void close() {
-
+        follower.stop();
     }
 }

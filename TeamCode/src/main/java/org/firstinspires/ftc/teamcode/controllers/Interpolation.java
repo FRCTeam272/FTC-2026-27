@@ -13,16 +13,16 @@ public class Interpolation {
             new double[]{14, 58, 102}, // x position
             new double[]{14, 36},         // y position
             new double[][]{                // velocities at each point EXAMPLE VALUES, TUNE BEFORE USE!
-                    {1275, 1250},          // (x1, y1), (x1, y2)
-                    {1250, 1100},          // (x2, y1), (x2, y2)
-                    {1275, 1250},          // (x3, y1), (x3, y2)
+                    {0, 0},          // (x1, y1), (x1, y2)
+                    {0, 0},          // (x2, y1), (x2, y2)
+                    {0, 0},          // (x3, y1), (x3, y2)
             });
 
     /** Returns the interpolation value for the current location, corrected for side of the field */
     private static double interpolate(Interpolation2D interpolation, Pose pose) {
         double newPoseX = pose.x();;
         double newPoseY;
-        if (pose.y() > 70.75) { // if on the left side of the field
+        if (pose.y() > 141.5/2) { // if on the left side of the field
             newPoseY = 141.5 - pose.y(); // flip the y value to be on the right side of the field
         } else { newPoseY = pose.y(); }
         return interpolation.interpolate(newPoseX, newPoseY);

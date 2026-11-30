@@ -4,108 +4,132 @@ import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
+import static com.pedropathing.ivy.groups.Groups.deadline;
+import static com.pedropathing.ivy.groups.Groups.race;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.ivy.behaviors.ConflictBehavior;
-import com.qualcomm.hardware.rev.RevColorSensorV3;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.DigitalChannel;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.util.Context;
+import org.firstinspires.ftc.teamcode.util.RobotConstants;
+
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 public final class Intake {
     public static boolean logCurrent = false;
-    public static double intakePower = 0.5;
+    public static double inwardPower = 0.25;
     public static double offPower = 0;
-    public static double outtakePower = -0.5;
+    public static double reversePower = -0.25;
     public static double shortReverseTimeMs = 150;
-    public static double possessionDistanceMid = 4.5;
+
+    public static double blockPosition = 0.5;
+    public static double unblockPosition = 0.5;
+
 
     // ================== MOTORS ================== \\
-    private final DcMotorEx intakeFront;
-    private final DcMotorEx intakeRear;
+    private final DcMotorEx intakeMotor;
+    private final DcMotorEx transferMotor;
 
     // ================== SERVOS ================== \\
-    private final CRServo leftTransfer;
-    private final CRServo rightTransfer;
-
-    // ================== SENSORS ================== \\
-    private final RevColorSensorV3 midColorSens;
-    private final DigitalChannel frontBeamBreak;
-    private final DigitalChannel rearBeamBreak;
-
+    private final Servo blocker;
     private final Context context;
     private Mode mode = Mode.OFF;
 
     // Possession and Color Variables for each auto intake round. Starts true for preload. Resets and reads during intake!
-    boolean possessionFront = true;
-    boolean possessionMid = true;
-    boolean possessionRear = true;
-
-    //FSM tracker variables
-    private boolean initialized = false;
 
     public Intake(Context context) {
         this.context = context;
 
         // ================== MOTORS ================== \\
-        intakeFront = context.motor("intakeFront");
-        intakeRear = context.motor("intakeRear");
+        intakeMotor = context.motor("intake");
+        transferMotor = context.motor("transfer");
 
-        intakeFront.setDirection(DcMotorSimple.Direction.REVERSE);
-        intakeRear.setDirection(DcMotorSimple.Direction.REVERSE);
+        intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        intakeFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        intakeRear.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // ================== SERVOS ================== \\
-        leftTransfer = context.hardwareMap.get(CRServo.class, "leftTransfer");
-        rightTransfer = context.hardwareMap.get(CRServo.class, "rightTransfer");
+        blocker = context.hardwareMap.get(Servo.class, "blocker");
 
-        leftTransfer.setDirection(CRServo.Direction.REVERSE);
-        rightTransfer.setDirection(CRServo.Direction.FORWARD);
+    }
 
-        // ================== SENSORS ================== \\
-        midColorSens = context.hardwareMap.get(RevColorSensorV3.class, "midColor");
-        midColorSens.setGain(10);
-
-        frontBeamBreak = context.hardwareMap.get(DigitalChannel.class, "frontBB");
-        rearBeamBreak = context.hardwareMap.get(DigitalChannel.class, "rearBB");
-
-        frontBeamBreak.setMode(DigitalChannel.Mode.INPUT);
-        rearBeamBreak.setMode(DigitalChannel.Mode.INPUT);
+    public Mode getMode() {
+        return mode;
     }
 
     public Command launch() {
-        return instant(() -> mode = Mode.LAUNCH).requiring(intakeFront, intakeRear, leftTransfer, rightTransfer);
+        return instant(() -> mode = Mode.LAUNCH).requiring(intakeMotor, transferMotor, blocker);
     }
 
     public Command intake() {
-        return instant(() -> mode = Mode.INTAKE).requiring(intakeFront, intakeRear, leftTransfer, rightTransfer);
+        return instant(() -> mode = Mode.INTAKE).requiring(intakeMotor, transferMotor, blocker);
     }
 
     public Command off() {
-        return instant(() -> mode = Mode.OFF).requiring(intakeFront, intakeRear, leftTransfer, rightTransfer);
+        return instant(() -> mode = Mode.OFF).requiring(intakeMotor, transferMotor, blocker);
     }
 
     public Command reverse() {
-        return instant(() -> mode = Mode.REVERSE).requiring(intakeFront, intakeRear, leftTransfer, rightTransfer);
+        return instant(() -> mode = Mode.REVERSE).requiring(intakeMotor, transferMotor, blocker);
     }
 
     public Command shortReverse() {
         return reverse().then(waitMs(shortReverseTimeMs)).then(intake()).setConflictBehavior(ConflictBehavior.OVERRIDE);
     }
 
-    public Command launch3() {
+    public Command launch4ByTime() {
         return launch().then(waitMs(2000)).then(off()).setConflictBehavior(ConflictBehavior.OVERRIDE);
     }
 
-    public Command toggleLaunch() { // if mode is not Launch, run intake. Else, run off. For Feed and Launch Mode
+    public Command launch1ByTime() {
+        return launch().then(waitMs(500)).then(off()).setConflictBehavior(ConflictBehavior.OVERRIDE);
+    }
+
+    // Best Launch Method, can set custom number of balls to launch, or wait until custom time runs out
+    public Command launchBalls(int count, double timeMs) {
+        AtomicInteger targetCount = new AtomicInteger(0);
+
+        Command shootSequence = sequential(
+                instant(() -> targetCount.set(Math.max(0, RobotConstants.ballCount() - count))),
+                launch(),
+                race(
+                        waitUntil(() -> RobotConstants.ballCount() <= targetCount.get()),
+                        waitMs(timeMs)                   // Cancels after the given time
+                ),
+                off()                              // Always runs to stop the launcher
+        );
+
+        return shootSequence
+                .unless(() -> count <= 0 || RobotConstants.ballCount() <= 0)
+                .setConflictBehavior(ConflictBehavior.OVERRIDE);
+    }
+
+    public Command intakeBalls(int count, double timeMs) {
+        CommandBuilder intakeSequence = sequential(
+                // Use runOnce() or run() depending on how intake() is defined
+                intake(),
+                race(
+                        waitUntil(() -> RobotConstants.ballCount() >= count), // Closed parenthesis & uses 'count'
+                        waitMs(timeMs) // Cancels after the given time
+                ),
+                off() // Always runs to stop the intake/launcher
+        );
+
+        return intakeSequence.setConflictBehavior(ConflictBehavior.OVERRIDE);
+    }
+
+    public Command toggleLaunch() { // if mode is not Launch, run launch. Else, run off. For Feed and Launch OpMode
         return conditional(() -> mode != Mode.LAUNCH, launch(), off());
     }
 
@@ -117,82 +141,42 @@ public final class Intake {
         return infinite(() -> {
             switch (mode) {
                 case LAUNCH:
-                    intakeFront.setPower(intakePower);
-                    intakeRear.setPower(intakePower);
-                    leftTransfer.setPower(-1);
-                    rightTransfer.setPower(-1);
-                    initialized = false;
+                    blocker.setPosition(unblockPosition);
+                    transferMotor.setPower(inwardPower);
+                    if (RobotConstants.ballCount() < 4) {
+                        intakeMotor.setPower(inwardPower);
+                    } else intakeMotor.setPower(offPower);
                     break;
                 case OFF:
-                    intakeFront.setPower(offPower);
-                    intakeRear.setPower(offPower);
-                    leftTransfer.setPower(0);
-                    rightTransfer.setPower(0);
-                    initialized = false;
+                    blocker.setPosition(blockPosition);
+                    intakeMotor.setPower(offPower);
+                    transferMotor.setPower(offPower);
                     break;
                 case REVERSE:
-                    intakeFront.setPower(outtakePower);
-                    intakeRear.setPower(intakePower);
-                    leftTransfer.setPower(1);
-                    rightTransfer.setPower(1);
-                    initialized = false;
+                    blocker.setPosition(blockPosition);
+                    intakeMotor.setPower(reversePower);
+                    transferMotor.setPower(reversePower);
                     break;
                 case INTAKE:
-                    if (!initialized) { // powers on intake, if it is not on
-                        clearIntakePossessions();
-                        intakeFront.setPower(intakePower);
-                        intakeRear.setPower(outtakePower);
-                        leftTransfer.setPower(1);
-                        rightTransfer.setPower(1);
-                        initialized = true;
-                    }
-                    if (rearPossession() && !possessionRear) {
-                        possessionRear = true;
-                        intakeRear.setPower(offPower);
-                    }
-                    if (possessionRear && midPossession() && !possessionMid) {
-                        possessionMid = true;
-                    }
-                    if (possessionRear && possessionMid && frontPossession()) {
-                        intakeFront.setPower(offPower);
-                        leftTransfer.setPower(0);
-                        rightTransfer.setPower(0);
-                        possessionFront = true;
-                        initialized = false;
-                        mode = Mode.OFF;
+                    blocker.setPosition(blockPosition);
+                    if (RobotConstants.ballCount() < 4) {
+                        intakeMotor.setPower(inwardPower);
+                        transferMotor.setPower(inwardPower);
                     }
                     break;
             }
 
-            if (logCurrent) context.telemetry.addData("Intake/current", intakeFront.getCurrent(CurrentUnit.AMPS));
-            context.telemetry.addData("Intake/velocity", intakeFront.getVelocity());
-            context.telemetry.addData("Intake/power", intakeFront.getPower());
+            if (logCurrent)
+                context.telemetry.addData("Intake/current", getCurrent());
+            context.telemetry.addData("Intake/velocity", intakeMotor.getVelocity());
         });
     }
 
     public double getCurrent() {
-        return intakeFront.getCurrent(CurrentUnit.AMPS);
+        return intakeMotor.getCurrent(CurrentUnit.AMPS);
     }
 
-    public void clearIntakePossessions() { // clear Intake load possession values
-        possessionFront = false;
-        possessionMid = false;
-        possessionRear = false;
-    }
-
-    public boolean frontPossession() { //returns true if an artifact breaks beam
-        return !frontBeamBreak.getState();
-    }
-
-    public boolean midPossession() { // returns true if there is an artifact in distance
-        return midColorSens.getDistance(DistanceUnit.CM) < possessionDistanceMid;
-    }
-
-    public boolean rearPossession() { //returns true if an artifact breaks beam
-        return !rearBeamBreak.getState();
-    }
-
-    enum Mode {
+    public enum Mode {
         LAUNCH,
         INTAKE,
         OFF,

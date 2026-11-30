@@ -1,0 +1,117 @@
+package org.firstinspires.ftc.teamcode.subsystems;
+
+import static com.pedropathing.ivy.commands.Commands.conditional;
+import static com.pedropathing.ivy.commands.Commands.infinite;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.behaviors.ConflictBehavior;
+import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
+
+import org.firstinspires.ftc.teamcode.util.Alliance;
+import org.firstinspires.ftc.teamcode.util.Context;
+import org.firstinspires.ftc.teamcode.util.RobotConstants;
+
+public class Leds {
+    RevBlinkinLedDriver blinkin;
+    private final Context context;
+    Alliance alliance;
+    private Mode mode = Mode.OFF;
+
+    public Leds(Context context) {
+        this.context = context;
+        blinkin = context.hardwareMap.get(RevBlinkinLedDriver.class, "blinkin");
+
+    }
+
+    public void setAllianceColors() {
+        mode = Mode.TEAM_COLORS;
+        if (RobotConstants.currentAlliance == Alliance.RED) {
+            blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.BREATH_RED);
+        } else {
+            blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.BREATH_BLUE);
+        }
+    }
+
+    public Command allianceToggle() {
+        return instant(() -> alliance = (alliance == Alliance.RED) ? Alliance.BLUE : Alliance.RED);
+    }
+
+    public Command setMode(Mode mode) {
+        return instant(() -> this.mode = mode).requiring(blinkin);
+    }
+
+    public Mode getMode() {
+        return mode;
+    }
+
+    public Command teamColors() {
+        return instant(() -> mode = Mode.TEAM_COLORS).requiring(blinkin);
+    }
+
+    public Command hiveDetected() {
+        return instant(() -> mode = Mode.HIVE_DETECTED).requiring(blinkin);
+    }
+
+    public Command endgame() {
+        return instant(() -> mode = Mode.ENDGAME).requiring(blinkin);
+    }
+
+    public Command signalEndgame() {
+        return endgame().then(waitMs(3000)).then(teamColors()).setConflictBehavior(ConflictBehavior.OVERRIDE);
+    }
+
+    public Command signalHiveDetected() {
+        return hiveDetected().then(waitMs(1000)).then(teamColors()).setConflictBehavior(ConflictBehavior.OVERRIDE);
+    }
+     public Command periodic(Intake.Mode intakeMode) {
+            return infinite(() -> {
+                switch (mode) {
+                    case OFF:
+                        blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.BLACK);
+                        break;
+                    case TEAM_COLORS:
+                        if (RobotConstants.currentAlliance == Alliance.RED) {
+                            blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.BREATH_RED);
+                        } else {
+                            blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.BREATH_BLUE);
+                        }
+                        break;
+                    case INTAKING:
+                        blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.BEATS_PER_MINUTE_FOREST_PALETTE);
+                        break;
+                    case REVERSING:
+                        blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.BEATS_PER_MINUTE_OCEAN_PALETTE);
+                        break;
+                    case LAUNCHING:
+                        blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.RAINBOW_RAINBOW_PALETTE);
+                        break;
+                    case HIVE_DETECTED:
+                        blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.CP1_2_TWINKLES);
+                        break;
+                    case ENDGAME:
+                        blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.STROBE_GOLD);
+                        break;
+                }
+
+                if (mode != Leds.Mode.ENDGAME && mode != Leds.Mode.HIVE_DETECTED) {
+                    if (intakeMode == Intake.Mode.OFF) {
+                        setMode(Leds.Mode.TEAM_COLORS);
+                    } else if (intakeMode == Intake.Mode.LAUNCH) {
+                        setMode(Leds.Mode.LAUNCHING);
+                    } else if (intakeMode == Intake.Mode.INTAKE) {
+                        setMode(Leds.Mode.INTAKING);
+                    } else if (intakeMode == Intake.Mode.REVERSE) {
+                        setMode(Leds.Mode.REVERSING);
+                    }
+                }
+
+            context.telemetry.addData("Leds/mode", mode);
+        });
+    }
+
+    public enum Mode {
+        OFF, TEAM_COLORS, INTAKING, REVERSING, LAUNCHING, HIVE_DETECTED, ENDGAME
+    }
+}

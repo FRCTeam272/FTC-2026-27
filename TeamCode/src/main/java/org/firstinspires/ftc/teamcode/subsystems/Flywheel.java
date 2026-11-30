@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
 import com.pedropathing.ivy.Command;
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -12,9 +13,13 @@ import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigu
 
 import org.firstinspires.ftc.teamcode.util.Context;
 
+import java.util.List;
+
 public final class Flywheel {
-    public static PIDFCoefficients MOTOR_VELO_PID = new PIDFCoefficients(1.16, 0, 0, 19.6);
-    public static int velocityTolerance = 50;
+    public static double kP = 0;
+    public static double kV = 0;
+    public static double kS = 0;
+    public static int velocityTolerance = 30;
     private final DcMotorEx flywheelMotor;
 
     private VoltageSensor batteryVoltageSensor;
@@ -22,7 +27,7 @@ public final class Flywheel {
     private Mode mode = Mode.OFF;
     private double target = 0; //was 1500, put at 0 once there is a shooting controller
     private double manualAdjust = 0;
-    private double MAX_VELOCITY = 1500; // max allowed target velocity
+    private final double MAX_VELOCITY = 1500; // max allowed target velocity
 
     public Flywheel(Context context) {
         this.context = context;
@@ -31,16 +36,11 @@ public final class Flywheel {
         flywheelMotor = context.motor("flywheel");
         flywheelMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        MotorConfigurationType MotorConfigurationType = flywheelMotor.getMotorType().clone();
-        MotorConfigurationType.setAchieveableMaxRPMFraction(1.0);
-        flywheelMotor.setMotorType(MotorConfigurationType);
-
-        flywheelMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        flywheelMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         flywheelMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         batteryVoltageSensor = context.hardwareMap.voltageSensor.iterator().next();
-        setPIDFCoefficients(flywheelMotor, MOTOR_VELO_PID);
     }
 
     public void setTarget(double target) {
@@ -84,30 +84,29 @@ public final class Flywheel {
     }
 
     public boolean atTarget() {
-        return Math.abs(target - getVelocity()) <= velocityTolerance;
-    }
-
-    private void setPIDFCoefficients(DcMotorEx motor, PIDFCoefficients coefficients) {
-        motor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
-                coefficients.p, coefficients.i, coefficients.d, coefficients.f * 12 / batteryVoltageSensor.getVoltage()
-        ));
+        return Math.abs(flywheelMotor.getVelocity() - target) <= velocityTolerance;
     }
 
     public Command periodic() {
         return infinite(() -> {
+            double voltage = batteryVoltageSensor.getVoltage();
+            double voltageScale = (voltage > 0) ? (12.0 / voltage) : 1.0;
+
             switch (mode) {
                 case OFF:
-                    flywheelMotor.setVelocity(0);
+                    flywheelMotor.setPower(0);
                     return;
                 case VELOCITY:
-                    setPIDFCoefficients(flywheelMotor, MOTOR_VELO_PID);
-                    flywheelMotor.setVelocity(target);
+                    double velocity = flywheelMotor.getVelocity();
+                    double power = (kP * (target - velocity) + kV * target + kS * Math.signum(target)) * voltageScale;
+                    flywheelMotor.setPower(power);
                     break;
             }
 
             context.telemetry.addData("Flywheel/velocity", getVelocity());
             context.telemetry.addData("Flywheel/target", target);
             context.telemetry.addData("Flywheel/manualAdjust", manualAdjust);
+            context.telemetry.addData("Flywheel/voltage", voltage);
 
         });
     }
