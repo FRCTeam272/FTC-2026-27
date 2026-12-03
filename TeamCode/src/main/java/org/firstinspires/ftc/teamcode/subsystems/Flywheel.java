@@ -16,9 +16,9 @@ import org.firstinspires.ftc.teamcode.util.Context;
 import java.util.List;
 
 public final class Flywheel {
-    public static double kP = 0;
-    public static double kV = 0;
-    public static double kS = 0;
+    public static double kP = 0.9569;
+    public static double kV = 0.0004;
+    public static double kS = 0.2381;
     public static int velocityTolerance = 30;
     private final DcMotorEx flywheelMotor;
 

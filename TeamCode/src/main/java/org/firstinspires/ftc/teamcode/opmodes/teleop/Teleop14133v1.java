@@ -42,7 +42,7 @@ public class Teleop14133v1 extends RobotOpMode {
             if (gamepad1.rightTriggerWasPressed()) intake.launch1ByTime().schedule();
 
             // Left Bumper to toggle intake on/off
-            if (gamepad1.leftBumperWasPressed()) intake.toggleIntake();
+            if (gamepad1.leftBumperWasPressed()) intake.toggleIntake().schedule();
 
             // Left trigger to reverse intake
             if (gamepad1.leftTriggerWasPressed()) intake.shortReverse().schedule();

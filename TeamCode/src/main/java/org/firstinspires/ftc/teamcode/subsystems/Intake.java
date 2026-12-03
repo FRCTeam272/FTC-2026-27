@@ -26,10 +26,10 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public final class Intake {
     public static boolean logCurrent = false;
-    public static double inwardPower = 0.25;
+    public static double inwardPower = 0.75;
     public static double offPower = 0;
-    public static double reversePower = -0.25;
-    public static double shortReverseTimeMs = 150;
+    public static double reversePower = -0.75;
+    public static double shortReverseTimeMs = 500; // was 150
 
     public static double blockPosition = 0.5;
     public static double unblockPosition = 0.5;
@@ -53,7 +53,7 @@ public final class Intake {
         intakeMotor = context.motor("intake");
         transferMotor = context.motor("transfer");
 
-        intakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        intakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);

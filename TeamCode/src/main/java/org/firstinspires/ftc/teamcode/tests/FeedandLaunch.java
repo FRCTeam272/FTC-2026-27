@@ -29,7 +29,7 @@ public class FeedandLaunch extends RobotOpMode {
     public void loop() {
         wrapLoop(() -> {
 
-            // Left Bumper to toggle feed mode
+            // Right Bumper to toggle feed mode
             if (gamepad1.rightBumperWasPressed()) intake.toggleLaunch().schedule();
 
             // X Toggles flywheel on and off

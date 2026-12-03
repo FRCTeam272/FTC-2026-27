@@ -14,8 +14,8 @@ import java.util.List;
 @Config
 @Utility
 public class FlywheelSysIdTuner extends OpMode {
-    Telemetry telemetry;
-    HardwareMap hardwareMap;
+//    Telemetry telemetry;
+//    HardwareMap hardwareMap;
     public static double START_POWER = 0.1;
     public static double END_POWER = 1.0;
     public static double POWER_STEP = 0.1;
