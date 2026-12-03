@@ -2,21 +2,18 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.ivy.Command;
-import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
-import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 
 import org.firstinspires.ftc.teamcode.util.Context;
 
-import java.util.List;
-
+@Config
 public final class Flywheel {
-    public static double kP = 0.9569;
+    public static double kP = 0.008; //NOT R^2!!! Tune incrementally per instructions in SysldTuner
     public static double kV = 0.0004;
     public static double kS = 0.2381;
     public static int velocityTolerance = 30;
@@ -89,8 +86,8 @@ public final class Flywheel {
 
     public Command periodic() {
         return infinite(() -> {
-            double voltage = batteryVoltageSensor.getVoltage();
-            double voltageScale = (voltage > 0) ? (12.0 / voltage) : 1.0;
+//            double voltage = batteryVoltageSensor.getVoltage();
+//            double voltageScale = (voltage > 0) ? (12.0 / voltage) : 1.0;
 
             switch (mode) {
                 case OFF:
@@ -98,7 +95,8 @@ public final class Flywheel {
                     return;
                 case VELOCITY:
                     double velocity = flywheelMotor.getVelocity();
-                    double power = (kP * (target - velocity) + kV * target + kS * Math.signum(target)) * voltageScale;
+//                    double power = (kP * (target - velocity) + kV * target + kS * Math.signum(target)) * voltageScale;
+                    double power = kP * (target - velocity) + kV * target + kS * Math.signum(target);
                     flywheelMotor.setPower(power);
                     break;
             }
@@ -106,7 +104,7 @@ public final class Flywheel {
             context.telemetry.addData("Flywheel/velocity", getVelocity());
             context.telemetry.addData("Flywheel/target", target);
             context.telemetry.addData("Flywheel/manualAdjust", manualAdjust);
-            context.telemetry.addData("Flywheel/voltage", voltage);
+//            context.telemetry.addData("Flywheel/voltage", voltage);
 
         });
     }

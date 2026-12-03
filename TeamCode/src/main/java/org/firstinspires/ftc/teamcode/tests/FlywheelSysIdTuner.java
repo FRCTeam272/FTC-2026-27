@@ -11,6 +11,21 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Step 3: Tune kP Incrementally
+ *  1.
+ *  Run an OpMode (or Teleop) and command the flywheel to turn on to a target speed (e.g., 1500).
+ *  2.
+ *  Observe the graph on FTC Dashboard:
+ *  ◦
+ *  If kP is too low: The flywheel will be a bit sluggish to reach the target speed, or when balls pass through (causing a load),
+ *  the speed will drop significantly and take a while to recover.
+ *  ◦
+ *  Gradually increase kP (e.g., try 0.0001, then 0.0005, then 0.001, etc.) until the velocity line snaps up to the target line quickly without lagging.
+ *  ◦
+ *  If kP is too high: The flywheel will violently oscillate (fluctuate rapidly up and down above and below the target line)
+ *  or make a loud buzzing/chattering sound. If this happens, lower kP immediately.*/
+ */
 @Config
 @Utility
 public class FlywheelSysIdTuner extends OpMode {
