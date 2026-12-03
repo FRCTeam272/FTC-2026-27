@@ -31,7 +31,7 @@ public final class Flywheel {
 
         // ================== MOTORS ================== \\
         flywheelMotor = context.motor("flywheel");
-        flywheelMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        flywheelMotor.setDirection(DcMotorSimple.Direction.FORWARD);
 
         flywheelMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
