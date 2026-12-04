@@ -36,16 +36,16 @@ public class Teleop14133v1 extends RobotOpMode {
             /** GAMEPAD 1 COMMANDS */
 
             // Right Bumper to launch 4
-            if (gamepad1.rightBumperWasPressed()) intake.launch4ByTime().schedule();
+            if (gamepad1.rightBumperWasPressed() || gamepad2.rightBumperWasPressed()) intake.launch4ByTime().schedule();
 
-            // Right Trigger to launch 1
-//            if (gamepad1.rightTriggerWasPressed()) intake.launch1ByTime().schedule();
+            // Gamepad 2 Right Trigger to launch 1
+            if (gamepad2.rightTriggerWasPressed()) intake.launch1ByTime().schedule();
 
             // Left Bumper to toggle intake on/off
-            if (gamepad1.leftBumperWasPressed()) intake.toggleIntake().schedule();
+            if (gamepad1.leftBumperWasPressed()|| gamepad2.leftBumperWasPressed()) intake.toggleIntake().schedule();
 
             // Left trigger to reverse intake
-            if (gamepad1.leftTriggerWasPressed()) intake.toggleReverse().schedule();
+            if (gamepad1.leftTriggerWasPressed() || gamepad2.leftTriggerWasPressed()) intake.toggleReverse().schedule();
 
             // Auto aim unlocks if the right stick is moved
             if (Math.abs(gamepad1.right_stick_x) >= 0.1) drivetrain.unlockAutoAim();
