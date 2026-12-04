@@ -39,7 +39,7 @@ public class Teleop14133v1 extends RobotOpMode {
             if (gamepad1.rightBumperWasPressed()) intake.launch4ByTime().schedule();
 
             // Right Trigger to launch 1
-            if (gamepad1.rightTriggerWasPressed()) intake.launch1ByTime().schedule();
+//            if (gamepad1.rightTriggerWasPressed()) intake.launch1ByTime().schedule();
 
             // Left Bumper to toggle intake on/off
             if (gamepad1.leftBumperWasPressed()) intake.toggleIntake().schedule();
@@ -100,11 +100,9 @@ public class Teleop14133v1 extends RobotOpMode {
 
             /** GAMEPAD 1 DRIVING COMMANDS */
 
-//            if (gamepad1.left_bumper) {  //gamepad 1 left bumper for turbo
-//                drivetrain.speedScalar = 1.0;
-//            } else if (gamepad1.right_bumper) { //gamepad 1 right bumper for turtle
-//                drivetrain.speedScalar = 0.4;
-//            } else {drivetrain.speedScalar = 0.75;} //regular speed mode
+            if (gamepad1.right_trigger > 0.1) { //gamepad 1 right trigger for turtle) {  //gamepad 1 right trigger for turtle
+                drivetrain.speedScalar = 0.4;
+            } else {drivetrain.speedScalar = 1.0;} //regular speed mode
 
             // Run field centric drive - check to see if AutoHold is activated
             drivetrain.fieldCentricDrive(
