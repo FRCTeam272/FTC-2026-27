@@ -56,7 +56,7 @@ public class Teleop14133v1 extends RobotOpMode {
             // Y to Reset Odometry, back into wall at Center
             if (gamepad1.yWasPressed()){
                 Pose centerPose = new Pose(RobotConstants.BACK_OFFSET, 141.5/2, Math.toRadians(0));
-                drivetrain.follower.setPose(centerPose);
+                drivetrain.resetPose(centerPose);
             }
 
             /** GAMEPAD 2 COMMANDS */

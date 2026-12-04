@@ -35,6 +35,12 @@ public final class Drivetrain implements AutoCloseable {
         lockAutoAim = false;
     }
 
+    // Resets both odometry pose and the driveOrHold pose to desired pose, so the robot can be picked up and moved to the reset position
+    public void resetPose(Pose pose) {
+        follower.setPose(pose);
+        follower.hold(pose);
+    }
+
    // Field Centric Manual Drive for use in Teleop
     public void fieldCentricDrive(double forward, double lateral, double turn) {
         forward = forward * speedScalar;
