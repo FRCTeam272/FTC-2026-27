@@ -29,7 +29,7 @@ public final class Intake {
     public static double inwardPower = 0.75;
     public static double offPower = 0;
     public static double reversePower = -0.75;
-    public static double shortReverseTimeMs = 500; // was 150
+    public static double shortReverseTimeMs = 2000; // was 150
 
     public static double blockPosition = 0.5;
     public static double unblockPosition = 0.5;
@@ -135,6 +135,10 @@ public final class Intake {
 
     public Command toggleIntake() { // if mode is not Intake, run intake. Else, run off.
         return conditional(() -> mode != Mode.INTAKE, intake(), off());
+    }
+
+    public Command toggleReverse() { // if mode is not Intake, run intake. Else, run off.
+        return conditional(() -> mode != Mode.REVERSE, reverse(), off());
     }
 
     public Command periodic() {

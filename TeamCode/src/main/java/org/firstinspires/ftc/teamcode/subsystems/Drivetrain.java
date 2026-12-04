@@ -18,7 +18,7 @@ import org.firstinspires.ftc.teamcode.util.RobotConstants;
 public final class Drivetrain implements AutoCloseable {
     public final Follower follower;
     private final Context context;
-    public double speedScalar = 0.75;
+    public double speedScalar = 1;
     private boolean lockAutoAim = false;
 
     public Drivetrain(Context context) {

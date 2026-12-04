@@ -45,7 +45,7 @@ public class Teleop14133v1 extends RobotOpMode {
             if (gamepad1.leftBumperWasPressed()) intake.toggleIntake().schedule();
 
             // Left trigger to reverse intake
-            if (gamepad1.leftTriggerWasPressed()) intake.shortReverse().schedule();
+            if (gamepad1.leftTriggerWasPressed()) intake.toggleReverse().schedule();
 
             // Auto aim unlocks if the right stick is moved
             if (Math.abs(gamepad1.right_stick_x) >= 0.1) drivetrain.unlockAutoAim();
@@ -108,9 +108,9 @@ public class Teleop14133v1 extends RobotOpMode {
 
             // Run field centric drive - check to see if AutoHold is activated
             drivetrain.fieldCentricDrive(
+                    gamepad1.left_stick_x,
                     -gamepad1.left_stick_y,
-                    -gamepad1.left_stick_x,
-                    gamepad1.right_stick_x
+                    -gamepad1.right_stick_x
             );
 
             // Controls flywheel speed, eventually hood/turret based on field location and movement speed for SOTM
