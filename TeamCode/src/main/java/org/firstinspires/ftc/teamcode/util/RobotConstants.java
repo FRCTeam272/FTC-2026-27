@@ -13,6 +13,13 @@ public class RobotConstants {
 
     public static double ROTATION_OFFSET = Math.hypot(SIDE_BUMPER_OFFSET, FRONT_OFFSET) + 0.25; // Clearance required from wall to rotate robot, plus 1/4"
 
+
+    /** HIVE TARGET */
+
+    public static double HIVE_X = 58; // Distance from wall to hive target
+    public static double HIVE_Y = 55; // Distance from wall to hive target
+
+
     /** Autonomous Storage */
 
     public static Alliance currentAlliance = Alliance.RED;

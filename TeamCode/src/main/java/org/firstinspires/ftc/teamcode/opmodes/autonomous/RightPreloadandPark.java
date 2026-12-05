@@ -8,40 +8,43 @@ import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import static org.firstinspires.ftc.teamcode.util.RobotConstants.FRONT_OFFSET;
+import static org.firstinspires.ftc.teamcode.util.RobotConstants.HIVE_X;
+import static org.firstinspires.ftc.teamcode.util.RobotConstants.SIDE_OFFSET;
+
+import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-import org.firstinspires.ftc.teamcode.util.Alliance;
-import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 
 @Autonomous
-public class RightSideExample extends RobotOpMode {
+public class RightPreloadandPark extends RobotOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees(); // to work in degrees!
 
-    private final Pose startRight = poseFactory.of(47.59 + RobotConstants.SIDE_OFFSET, RobotConstants.FRONT_OFFSET, 270);
-    private final Pose toLaunchPreload = poseFactory.of(58, 14, 270);
-    private final Pose toPark = poseFactory.of(6 + RobotConstants.SIDE_OFFSET, 93, 270);
-    private final Pose toParkControl1 = poseFactory.of(58, 36, 270);
-    private final Pose toParkControl2 = poseFactory.of(6 + RobotConstants.SIDE_OFFSET, 36, 270);
+    private final Pose start = poseFactory.of(47.59 + SIDE_OFFSET, FRONT_OFFSET, 270);
+    private final Pose toLaunchPreload = poseFactory.of(HIVE_X, FRONT_OFFSET, 270);
+    private final Pose toPark = poseFactory.of(6 + SIDE_OFFSET, 93, 270); // 93 for Right Side of park zone, 122 for Left Side
+    private final Pose toParkControl1 = poseFactory.of(58, 36, 0);
+    private final Pose toParkControl2 = poseFactory.of(6 + SIDE_OFFSET, 36, 0);
 
     public Path toLaunchPreload() {
-        return line(startRight, toLaunchPreload).constant(toLaunchPreload);
+        return Paths.line(start, toLaunchPreload).constant(toLaunchPreload);
     }
 
     public Path toPark() {
-        return curve(toLaunchPreload, toParkControl1, toParkControl2, toPark).tangent();
+        return Paths.curve(toLaunchPreload, toParkControl1, toParkControl2, toPark).reverseTangent();
     }
 
     @Override
     public void init() {
         super.init();
 
-        drivetrain.follower.setPose(startRight);
+        drivetrain.follower.setPose(start);
         drivetrain.follower.update();
     }
 
@@ -50,11 +53,7 @@ public class RightSideExample extends RobotOpMode {
     say("i am park") -- text to audible speech
     instant(flywheel::on) -- turns on the flywheel at the beginning of the auto
     waitUntil(flywheel::atTarget) -- waits until the flywheel is at the target velocity
-    intake.launch3() -- feeds balls into the launcher for 2 seconds
-    instant(intake::intake) -- starts the intake sequence - it will run until it gets 3 balls, make sure to turn it off manually as a safeguard!
-    instant(intake::off) -- turns off the intake
-    waitMs(2000) -- waits for 2 seconds (2000 Milli-Seconds)
-    vision.checkIfRightHiveUp(alliance()) //waits until the right hive is up and then returns true. Can also do Left Hive
+    intake.launchBalls(4,2000) -- feeds balls into the launcher for 2 seconds, or 4 balls
 
     sequential( - does each command in list order
     parallel( - does each command at the same time, waiting until all finish before moving on
@@ -66,12 +65,12 @@ public class RightSideExample extends RobotOpMode {
     public void start() {
         schedule(
                 sequential(
-                        //instant(flywheel::on),
+                        instant(flywheel::on),
                         follow(drivetrain.follower, toLaunchPreload()),
-                        //waitUntil(flywheel::atTarget),
-                        //intake.launch4(),
-                        follow(drivetrain.follower, toPark())
-                        //instant(flywheel::off)
+                        waitUntil(flywheel::atTarget),
+                        intake.launchBalls(4,2500),
+                        follow(drivetrain.follower, toPark()),
+                        instant(flywheel::off)
         ));
     }
 

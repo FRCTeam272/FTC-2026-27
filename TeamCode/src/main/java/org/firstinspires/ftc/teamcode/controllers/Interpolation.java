@@ -44,7 +44,7 @@ public class Interpolation {
 
         // Add 180 because we want the back of the robot to aim at the goal!
         double angle = Math.atan2(target.y() - currentPosition.y(), target.x() - currentPosition.x()) + Math.toRadians(180);
-        return angle;
+        return angleWrap(angle);
     }
 
     /** Helper to wrap angles to [-PI, PI] */

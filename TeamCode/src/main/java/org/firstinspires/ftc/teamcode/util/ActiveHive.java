@@ -3,8 +3,9 @@ package org.firstinspires.ftc.teamcode.util;
 import com.pedropathing.math.Pose;
 
 public enum ActiveHive {
-    RIGHT(new Pose(58, 55)),
-    LEFT(new Pose(58, 141.5 - 55)),
+
+    RIGHT(new Pose(RobotConstants.HIVE_X, RobotConstants.HIVE_Y)),
+    LEFT(new Pose(RobotConstants.HIVE_X, 141.5 - RobotConstants.HIVE_Y )),
     TRANSITIONING(null),
     UNKNOWN(null);
 

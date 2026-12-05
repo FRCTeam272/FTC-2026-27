@@ -1,0 +1,93 @@
+package org.firstinspires.ftc.teamcode.opmodes.autonomous;
+
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
+import static com.pedropathing.ivy.groups.Groups.race;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static org.firstinspires.ftc.teamcode.util.RobotConstants.FRONT_OFFSET;
+import static org.firstinspires.ftc.teamcode.util.RobotConstants.HIVE_X;
+import static org.firstinspires.ftc.teamcode.util.RobotConstants.SIDE_OFFSET;
+
+import com.pedropathing.api.Paths;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
+import org.firstinspires.ftc.teamcode.util.RobotOpMode;
+
+@Autonomous
+public class LeftPreloadandPark extends RobotOpMode {
+
+    private final PoseFactory poseFactory = PoseFactory.degrees(); // to work in degrees!
+
+    private final Pose start = poseFactory.of(50.19 + SIDE_OFFSET, 141.5 - FRONT_OFFSET, 180);
+    private final Pose toLaunchPreload = poseFactory.of(HIVE_X, 141.5 - FRONT_OFFSET, 180);
+    private final Pose toPark = poseFactory.of(12, 124, -19.179); // 93 for Right Side of park zone, 122 for Left Side
+    private final Pose toParkControl1 = poseFactory.of(HIVE_X, 108, 0);
+
+    public Path toLaunchPreload() {
+        return Paths.line(start, toLaunchPreload).constant(toLaunchPreload);
+    }
+
+    public Path toPark() {
+        return Paths.curve(toLaunchPreload, toParkControl1, toPark).reverseTangent();
+    }
+
+    @Override
+    public void init() {
+        super.init();
+
+        drivetrain.follower.setPose(start);
+        drivetrain.follower.update();
+    }
+
+    /*  AVAILABLE COMMANDS
+
+    say("i am park") -- text to audible speech
+    instant(flywheel::on) -- turns on the flywheel at the beginning of the auto
+    waitUntil(flywheel::atTarget) -- waits until the flywheel is at the target velocity
+    intake.launchBalls(4,2000) -- feeds balls into the launcher for 2 seconds, or 4 balls
+
+    sequential( - does each command in list order
+    parallel( - does each command at the same time, waiting until all finish before moving on
+    race( - like parallel, but as soon as 1 finishes, it cancels the others and moves on
+
+     */
+
+    @Override
+    public void start() {
+        schedule(
+                sequential(
+                        instant(flywheel::on),
+                        follow(drivetrain.follower, toLaunchPreload()),
+                        //Check to see if left hive is up, give up after 8 seconds
+                        race(
+                                vision.checkIfLeftHiveUp(),
+                                waitMs(8000)
+                        ),
+                        intake.launchBalls(4,2500),
+                        follow(drivetrain.follower, toPark()),
+                        instant(flywheel::off)
+        ));
+    }
+
+    @Override
+    public void loop(){
+        wrapLoop(() -> {
+            context.telemetry.addData("Follower mode", drivetrain.follower.isBusy());
+
+            // add your other methods needed in the loop here
+        });
+
+
+    }
+
+    private Command say(String something) {
+        return instant(() -> telemetry.speak(something));
+    }
+}

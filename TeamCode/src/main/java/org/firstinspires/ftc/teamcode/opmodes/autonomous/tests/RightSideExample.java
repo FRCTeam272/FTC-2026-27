@@ -1,51 +1,39 @@
-package org.firstinspires.ftc.teamcode.opmodes.autonomous;
+package org.firstinspires.ftc.teamcode.opmodes.autonomous.tests;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.api.PoseFactory;
+import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
-import org.firstinspires.ftc.teamcode.controllers.Interpolation;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 
-@Utility
-public class InterpolationLocations extends RobotOpMode {
+@Autonomous
+public class RightSideExample extends RobotOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees(); // to work in degrees!
 
     private final Pose startRight = poseFactory.of(47.59 + RobotConstants.SIDE_OFFSET, RobotConstants.FRONT_OFFSET, 270);
-    private final Pose Location1 = poseFactory.of(58, RobotConstants.FRONT_OFFSET, 270);
-    private final Pose Location2 = poseFactory.of(58, 24, 270);
-    private final Pose Location3helper = poseFactory.of(RobotConstants.ROTATION_OFFSET, 24, 0);
-    private final Pose Location3 = poseFactory.of(RobotConstants.ROTATION_OFFSET, 24, Math.toDegrees(Interpolation.getAngleToNearestHive(Location3helper)));
-    private final Pose Location4helper = poseFactory.of(RobotConstants.ROTATION_OFFSET, RobotConstants.FRONT_OFFSET, 0);
-    private final Pose Location4 = poseFactory.of(RobotConstants.ROTATION_OFFSET, RobotConstants.FRONT_OFFSET, Math.toDegrees(Interpolation.getAngleToNearestHive(Location4helper)));
+    private final Pose toLaunchPreload = poseFactory.of(58, 14, 270);
+    private final Pose toPark = poseFactory.of(6 + RobotConstants.SIDE_OFFSET, 93, 270);
+    private final Pose toParkControl1 = poseFactory.of(58, 36, 270);
+    private final Pose toParkControl2 = poseFactory.of(6 + RobotConstants.SIDE_OFFSET, 36, 270);
 
-
-    public Path toLocation1() {
-        return line(startRight, Location1).linear(startRight, Location1);
-    }
-    public Path toLocation2() {
-        return line(Location1, Location2).linear(Location1, Location2);
-    }
-    public Path toLocation3() {
-        return line(Location2, Location3).linear(Location2, Location3);
-    }
-    public Path toLocation4() {
-        return line(Location3, Location4).linear(Location3, Location4);
+    public Path toLaunchPreload() {
+        return line(startRight, toLaunchPreload).constant(toLaunchPreload);
     }
 
+    public Path toPark() {
+        return curve(toLaunchPreload, toParkControl1, toParkControl2, toPark).tangent();
+    }
 
     @Override
     public void init() {
@@ -57,6 +45,7 @@ public class InterpolationLocations extends RobotOpMode {
 
     /*  AVAILABLE COMMANDS
 
+    say("i am park") -- text to audible speech
     instant(flywheel::on) -- turns on the flywheel at the beginning of the auto
     waitUntil(flywheel::atTarget) -- waits until the flywheel is at the target velocity
     intake.launch3() -- feeds balls into the launcher for 2 seconds
@@ -75,14 +64,12 @@ public class InterpolationLocations extends RobotOpMode {
     public void start() {
         schedule(
                 sequential(
-                        follow(drivetrain.follower, toLocation1()),
-                                waitMs(3000),
-                        follow(drivetrain.follower, toLocation2()),
-                                waitMs(3000),
-                        follow(drivetrain.follower, toLocation3()),
-                                waitMs(3000),
-                        follow(drivetrain.follower, toLocation4()),
-                                waitMs(3000)
+                        //instant(flywheel::on),
+                        follow(drivetrain.follower, toLaunchPreload()),
+                        //waitUntil(flywheel::atTarget),
+                        //intake.launch4(),
+                        follow(drivetrain.follower, toPark())
+                        //instant(flywheel::off)
         ));
     }
 
@@ -95,5 +82,9 @@ public class InterpolationLocations extends RobotOpMode {
         });
 
 
+    }
+
+    private Command say(String something) {
+        return instant(() -> telemetry.speak(something));
     }
 }

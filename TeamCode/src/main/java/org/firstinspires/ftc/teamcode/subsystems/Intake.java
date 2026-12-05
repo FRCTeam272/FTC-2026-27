@@ -137,7 +137,7 @@ public final class Intake {
         return conditional(() -> mode != Mode.INTAKE, intake(), off());
     }
 
-    public Command toggleReverse() { // if mode is not Intake, run intake. Else, run off.
+    public Command toggleReverse() { // if mode is not Reverse, run reverse. Else, run off.
         return conditional(() -> mode != Mode.REVERSE, reverse(), off());
     }
 
