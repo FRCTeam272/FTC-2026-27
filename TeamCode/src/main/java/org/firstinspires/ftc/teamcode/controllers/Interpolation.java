@@ -47,6 +47,20 @@ public class Interpolation {
         return angleWrap(angle);
     }
 
+    /** Returns the absolute heading (radians) to the nearest Hive.  */
+    public static double getAngleToNearestHive(double x, double y) { //Angle to closet Hive in Radians
+        Pose target;
+        if (y < 70.75) {
+            target = ActiveHive.RIGHT.goal;
+        } else {
+            target = ActiveHive.LEFT.goal;
+        }
+
+        // Add 180 because we want the back of the robot to aim at the goal!
+        double angle = Math.atan2(target.y() - y, target.x() - x) + Math.toRadians(180);
+        return angleWrap(angle);
+    }
+
     /** Helper to wrap angles to [-PI, PI] */
     public static double angleWrap(double angle) {
         while (angle > Math.PI) angle -= 2 * Math.PI;

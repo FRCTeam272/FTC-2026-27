@@ -47,7 +47,7 @@ public final class Drivetrain implements AutoCloseable {
         lateral = lateral * speedScalar;
         turn = turn * speedScalar;
 
-        //Autoaim for a fixed launcher facing 0 degrees on robot
+        //Autoaim for a fixed launcher facing 0 degrees on robot, (180 degrees launcher is corrected in interpolation)
         if (lockAutoAim) {
             //write autoaim logic modifying rotate
             double targetHeading = Interpolation.getAngleToNearestHive(follower.pose());

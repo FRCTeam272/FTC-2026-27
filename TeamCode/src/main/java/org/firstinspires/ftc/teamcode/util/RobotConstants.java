@@ -17,7 +17,7 @@ public class RobotConstants {
     /** HIVE TARGET */
 
     public static double HIVE_X = 58; // Distance from wall to hive target
-    public static double HIVE_Y = 55; // Distance from wall to hive target
+    public static double HIVE_Y = 55; // Distance from wall to hive target - adjust as needed
 
 
     /** Autonomous Storage */
