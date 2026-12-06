@@ -8,6 +8,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 
 import org.firstinspires.ftc.teamcode.controllers.Interpolation;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -17,6 +18,7 @@ import org.firstinspires.ftc.teamcode.util.RobotConstants;
 @Config
 public final class Drivetrain implements AutoCloseable {
     public final Follower follower;
+    private GoBildaPinpointDriver pinpoint;
     private final Context context;
     public double speedScalar = 1;
     private boolean lockAutoAim = false;
@@ -25,6 +27,12 @@ public final class Drivetrain implements AutoCloseable {
         this.context = context;
 
         follower = Constants.create(context.hardwareMap);
+        pinpoint = context.hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+    }
+
+    public void getPinpointStatus() {
+        pinpoint.update();
+        context.telemetry.addData("Pinpoint Status", pinpoint.getDeviceStatus());
     }
 
     public void lockAutoAim() {

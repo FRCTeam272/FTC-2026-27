@@ -25,7 +25,6 @@ public abstract class RobotOpMode extends OpMode {
     protected Flywheel flywheel;
     protected Intake intake;
     protected FlowerWedge flowerWedge;
-    //protected Hood hood;
     protected BallSensor ballSensor;
     protected Leds leds;
     protected Vision vision;
@@ -44,7 +43,6 @@ public abstract class RobotOpMode extends OpMode {
         flywheel = new Flywheel(context);
         intake = new Intake(context);
         flowerWedge = new FlowerWedge(context);
-        //hood = new Hood(context);
         ballSensor = new BallSensor(context);
         leds = new Leds(context);
         vision = new Vision(context);
@@ -55,7 +53,6 @@ public abstract class RobotOpMode extends OpMode {
                 flywheel.periodic(),
                 intake.periodic(),
                 flowerWedge.periodic(),
-                //hood.periodic(),
                 ballSensor.periodic(intake.getMode()),
                 leds.periodic(intake.getMode()),
                 vision.periodic()
@@ -78,6 +75,8 @@ public abstract class RobotOpMode extends OpMode {
         if (gamepad1.b || gamepad2.b) { RobotConstants.currentAlliance = Alliance.RED; }
 
         leds.setAllianceColors();
+
+        drivetrain.getPinpointStatus(); //prints pinpoint status
 
         Scheduler.execute();
         context.telemetry.update();
