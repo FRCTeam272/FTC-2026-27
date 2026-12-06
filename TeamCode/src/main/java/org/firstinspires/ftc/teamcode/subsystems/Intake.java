@@ -98,33 +98,47 @@ public final class Intake {
 
     // Best Launch Method, can set custom number of balls to launch, or wait until custom time runs out
     public Command launchBalls(int count, double timeMs) {
-        AtomicInteger targetCount = new AtomicInteger(0);
+        CommandBuilder shootSequence;
+        if (count <= 0) {
+            shootSequence = sequential(
+                    launch(),
+                    waitMs(timeMs),
+                    off()
+            );
+        } else {
+            AtomicInteger targetCount = new AtomicInteger(0);
+            shootSequence = sequential(
+                    instant(() -> targetCount.set(Math.max(0, RobotConstants.ballCount() - count))),
+                    launch(),
+                    race(
+                            waitUntil(() -> RobotConstants.ballCount() <= targetCount.get()),
+                            waitMs(timeMs)
+                    ),
+                    off()
+            );
+        }
 
-        Command shootSequence = sequential(
-                instant(() -> targetCount.set(Math.max(0, RobotConstants.ballCount() - count))),
-                launch(),
-                race(
-                        waitUntil(() -> RobotConstants.ballCount() <= targetCount.get()),
-                        waitMs(timeMs)                   // Cancels after the given time
-                ),
-                off()                              // Always runs to stop the launcher
-        );
-
-        return shootSequence
-                .unless(() -> count <= 0 || RobotConstants.ballCount() <= 0)
-                .setConflictBehavior(ConflictBehavior.OVERRIDE);
+        return shootSequence.setConflictBehavior(ConflictBehavior.OVERRIDE);
     }
 
     public Command intakeBalls(int count, double timeMs) {
-        CommandBuilder intakeSequence = sequential(
-                // Use runOnce() or run() depending on how intake() is defined
-                intake(),
-                race(
-                        waitUntil(() -> RobotConstants.ballCount() >= count), // Closed parenthesis & uses 'count'
-                        waitMs(timeMs) // Cancels after the given time
-                ),
-                off() // Always runs to stop the intake/launcher
-        );
+        CommandBuilder intakeSequence;
+        if (count <= 0) {
+            intakeSequence = sequential(
+                    intake(),
+                    waitMs(timeMs),
+                    off()
+            );
+        } else {
+            intakeSequence = sequential(
+                    intake(),
+                    race(
+                            waitUntil(() -> RobotConstants.ballCount() >= count),
+                            waitMs(timeMs)
+                    ),
+                    off()
+            );
+        }
 
         return intakeSequence.setConflictBehavior(ConflictBehavior.OVERRIDE);
     }

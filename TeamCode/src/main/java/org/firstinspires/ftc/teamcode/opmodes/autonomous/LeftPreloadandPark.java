@@ -18,11 +18,14 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
+import org.firstinspires.ftc.teamcode.controllers.ShootingController;
+import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 
 @Autonomous
 public class LeftPreloadandPark extends RobotOpMode {
 
+    private ShootingController shootingController;
     private final PoseFactory poseFactory = PoseFactory.degrees(); // to work in degrees!
 
     private final Pose start = poseFactory.of(50.19 + SIDE_OFFSET, 141.5 - FRONT_OFFSET, 180);
@@ -41,6 +44,9 @@ public class LeftPreloadandPark extends RobotOpMode {
     @Override
     public void init() {
         super.init();
+
+        RobotConstants.ballsLoaded = 4;
+        shootingController = new ShootingController(context, flywheel);
 
         drivetrain.follower.setPose(start);
         drivetrain.follower.update();
@@ -70,7 +76,7 @@ public class LeftPreloadandPark extends RobotOpMode {
                                 vision.checkIfLeftHiveUp(),
                                 waitMs(8000)
                         ),
-                        intake.launchBalls(4,2500),
+                        intake.launchBalls(0,2500),
                         follow(drivetrain.follower, toPark()),
                         instant(flywheel::off)
         ));
@@ -81,9 +87,13 @@ public class LeftPreloadandPark extends RobotOpMode {
         wrapLoop(() -> {
             context.telemetry.addData("Follower mode", drivetrain.follower.isBusy());
 
-            // add your other methods needed in the loop here
-        });
+            shootingController.prepareForLocation(
+                    drivetrain.follower.pose(),
+                    drivetrain.follower.velocity().toVector(),
+                    drivetrain.follower.velocity().omega
 
+            );
+        });
 
     }
 

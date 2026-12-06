@@ -23,6 +23,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.controllers.ShootingController;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 
@@ -30,6 +31,8 @@ import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 @Autonomous
 public class LeftPartnerPreloadOnly extends RobotOpMode {
     private ElapsedTime autoTimer = new ElapsedTime();
+
+    private ShootingController shootingController;
 
     private final PoseFactory poseFactory = PoseFactory.degrees(); // to work in degrees!
 
@@ -321,6 +324,9 @@ public class LeftPartnerPreloadOnly extends RobotOpMode {
     public void init() {
         super.init();
 
+        RobotConstants.ballsLoaded = 4;
+        shootingController = new ShootingController(context, flywheel);
+
         drivetrain.follower.setPose(start);
         drivetrain.follower.update();
     }
@@ -353,7 +359,12 @@ public class LeftPartnerPreloadOnly extends RobotOpMode {
         wrapLoop(() -> {
             context.telemetry.addData("Follower mode", drivetrain.follower.isBusy());
 
-            // add your other methods needed in the loop here
+            shootingController.prepareForLocation(
+                    drivetrain.follower.pose(),
+                    drivetrain.follower.velocity().toVector(),
+                    drivetrain.follower.velocity().omega
+
+            );
         });
 
 

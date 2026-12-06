@@ -74,7 +74,7 @@ public class RightPreloadandPark extends RobotOpMode {
                         instant(flywheel::on),
                         follow(drivetrain.follower, toLaunchPreload()),
                         waitUntil(flywheel::atTarget),
-                        intake.launchBalls(4,2500),
+                        intake.launchBalls(0,2500),
                         follow(drivetrain.follower, toPark()),
                         instant(flywheel::off)
         ));
@@ -91,7 +91,6 @@ public class RightPreloadandPark extends RobotOpMode {
                     drivetrain.follower.velocity().omega
             );
         });
-
 
     }
 

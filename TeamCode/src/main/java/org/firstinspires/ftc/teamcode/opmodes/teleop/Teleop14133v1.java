@@ -36,10 +36,14 @@ public class Teleop14133v1 extends RobotOpMode {
             /** GAMEPAD 1 COMMANDS */
 
             // Right Bumper to launch 4
-            if (gamepad1.rightBumperWasPressed() || gamepad2.rightBumperWasPressed()) intake.launch4ByTime().schedule();
+            if (gamepad1.rightBumperWasPressed() || gamepad2.rightBumperWasPressed()) intake.launchBalls(RobotConstants.ballCount(),2000).schedule();
 
             // Gamepad 2 Right Trigger to launch 1
-            if (gamepad2.rightTriggerWasPressed()) intake.launch1ByTime().schedule();
+            if (gamepad2.rightTriggerWasPressed()) {
+                if(RobotConstants.ballCount() > 0)
+                        intake.launchBalls(1,1000).schedule();
+                else intake.launchBalls(0,1000).schedule();
+            }
 
             // Left Bumper to toggle intake on/off
             if (gamepad1.leftBumperWasPressed()|| gamepad2.leftBumperWasPressed()) intake.toggleIntake().schedule();
