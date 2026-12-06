@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -57,6 +56,10 @@ public class Leds {
     public Command endgame() {
         return instant(() -> mode = Mode.ENDGAME).requiring(blinkin);
     }
+    public Command notShootableZone() {
+        return instant(() -> mode = Mode.NOT_SHOOTABLE_ZONE).requiring(blinkin);
+    }
+
 
     public Command signalEndgame() {
         return endgame().then(waitMs(3000)).then(teamColors()).setConflictBehavior(ConflictBehavior.OVERRIDE);
@@ -65,6 +68,11 @@ public class Leds {
     public Command signalHiveDetected() {
         return hiveDetected().then(waitMs(1000)).then(teamColors()).setConflictBehavior(ConflictBehavior.OVERRIDE);
     }
+
+    public Command signalNotShootableZone() {
+        return notShootableZone().then(waitMs(500)).then(teamColors()).setConflictBehavior(ConflictBehavior.OVERRIDE);
+    }
+
      public Command periodic(Intake.Mode intakeMode) {
             return infinite(() -> {
                 switch (mode) {
@@ -93,12 +101,15 @@ public class Leds {
                     case ENDGAME:
                         blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.STROBE_GOLD);
                         break;
+                    case NOT_SHOOTABLE_ZONE:
+                        blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.STROBE_RED);
+                        break;
                 }
 
-                if (mode != Leds.Mode.ENDGAME && mode != Leds.Mode.HIVE_DETECTED) {
+                if (mode != Leds.Mode.ENDGAME && mode != Leds.Mode.HIVE_DETECTED && mode != Leds.Mode.NOT_SHOOTABLE_ZONE) {
                     if (intakeMode == Intake.Mode.OFF) {
                         setMode(Leds.Mode.TEAM_COLORS);
-                    } else if (intakeMode == Intake.Mode.LAUNCH) {
+                    } else if (intakeMode == Intake.Mode.LAUNCH_TRANSFER_ONLY || intakeMode == Intake.Mode.LAUNCH_FULLINTAKE) {
                         setMode(Leds.Mode.LAUNCHING);
                     } else if (intakeMode == Intake.Mode.INTAKE) {
                         setMode(Leds.Mode.INTAKING);
@@ -112,6 +123,6 @@ public class Leds {
     }
 
     public enum Mode {
-        OFF, TEAM_COLORS, INTAKING, REVERSING, LAUNCHING, HIVE_DETECTED, ENDGAME
+        OFF, TEAM_COLORS, INTAKING, REVERSING, LAUNCHING, HIVE_DETECTED, ENDGAME, NOT_SHOOTABLE_ZONE
     }
 }

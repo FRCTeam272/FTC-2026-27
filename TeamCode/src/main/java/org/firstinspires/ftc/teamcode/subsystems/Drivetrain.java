@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
+import static java.lang.Thread.sleep;
+
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
@@ -12,6 +14,7 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 
 import org.firstinspires.ftc.teamcode.controllers.Interpolation;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.util.ActiveHive;
 import org.firstinspires.ftc.teamcode.util.Context;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 
@@ -35,12 +38,43 @@ public final class Drivetrain implements AutoCloseable {
         context.telemetry.addData("Pinpoint Status", pinpoint.getDeviceStatus());
     }
 
+    public void recalibratePinpoint() {
+        if (RobotConstants.isAuto) {
+            // 1. Grab the Pinpoint using the exact name from your Constants/Robot Config
+            // pinpoint = context.hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+
+            // 2. Resets the robot's estimated position (X, Y, and Heading) to 0 and recalibrates the IMU's zero offset.
+            // Use this at the start of Autonomous.
+            pinpoint.resetPosAndIMU();
+
+            // 3. Wait ~300ms for calibration to finish before moving any servos or motors
+            try {
+                sleep(300);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
     public void lockAutoAim() {
         lockAutoAim = true;
     }
 
     public void unlockAutoAim() {
         lockAutoAim = false;
+    }
+
+    public Boolean inShootableZone() {
+        // Returns true if the robot is in front of a hive, but no closer than 20"
+        Pose currentPose = follower.pose();
+        boolean isLeft = currentPose.y() >= 70.75;
+        Pose targetHive = isLeft ? ActiveHive.LEFT.goal : ActiveHive.RIGHT.goal;
+        double distance = Math.hypot(targetHive.x() - currentPose.x(), targetHive.y() - currentPose.y());
+
+        // For the left goal, currentPose.y() is >= targetHive.y(); for the right goal, <= targetHive.y()
+        boolean yInFront = isLeft ? (currentPose.y() >= targetHive.y()) : (currentPose.y() <= targetHive.y());
+
+        return distance >= 20.0 && distance <= 90.0 && currentPose.x() > 10.0 && yInFront;
     }
 
     // Resets both odometry pose and the driveOrHold pose to desired pose, so the robot can be picked up and moved to the reset position

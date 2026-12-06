@@ -22,9 +22,7 @@
 
 package org.firstinspires.ftc.teamcode.tests;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -49,7 +47,7 @@ import com.qualcomm.robotcore.hardware.Servo;
  * D-pad up, or d-pad down.
  */
 @Utility
-public class ServoPositionHelper extends LinearOpMode {
+public class ServoPositionHelperBlocker extends LinearOpMode {
 
     // Declare OpMode member.
     private Servo servo = null;
@@ -89,7 +87,7 @@ public class ServoPositionHelper extends LinearOpMode {
          * Initialize the hardware variables, string here must exactly match the name of a configured
          * servo in the Robot Configuration on your Driver Station.
          */
-        servo = hardwareMap.get(Servo.class, "flowerWedge");
+        servo = hardwareMap.get(Servo.class, "blocker");
 
         /*
          * Set the servo to an initial position of 0.5, we do this before the while (opModeIsActive())
@@ -101,6 +99,7 @@ public class ServoPositionHelper extends LinearOpMode {
 
 
         telemetry.addData("Servo Set Position: ", servo.getPosition());
+        telemetry.addLine("Servo at center position to install attachment");
         telemetry.update();
 
         // Wait for the game to start (driver presses START)
@@ -165,6 +164,8 @@ public class ServoPositionHelper extends LinearOpMode {
             previousGamePadDown = currentGamepadDown;
 
             // Show the servo position
+            telemetry.addLine("Adjust position with Y and A buttons");
+            telemetry.addLine("Adjust step size with D-pad up and down");
             telemetry.addData("Servo Position", servoPosition);
             telemetry.addData("Servo Step Size", positionAdjustment);
             telemetry.update();

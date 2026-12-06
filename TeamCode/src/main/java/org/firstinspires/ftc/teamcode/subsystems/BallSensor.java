@@ -2,11 +2,15 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.gamepad1;
+import static org.firstinspires.ftc.teamcode.util.RobotConstants.isAuto;
+
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 
 import org.firstinspires.ftc.teamcode.util.Context;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
+import org.firstinspires.ftc.teamcode.util.RumblePatterns;
 
 public class BallSensor {
     private final Context context;
@@ -44,6 +48,8 @@ public class BallSensor {
                     if (intakeMode == Intake.Mode.REVERSE) {
                         RobotConstants.ballsLoaded--;
                     } else RobotConstants.ballsLoaded++;
+                    if(!isAuto)
+                        RumblePatterns.playIntakeSuccess(gamepad1);
                     intakeState = BallState.BALL_PASSING;
                     break;
                 case BALL_PASSING:

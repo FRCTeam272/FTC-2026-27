@@ -5,7 +5,6 @@ import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
-import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
@@ -22,7 +21,6 @@ import org.firstinspires.ftc.teamcode.util.Context;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 
 public final class Intake {
     public static boolean logCurrent = false;
@@ -69,7 +67,7 @@ public final class Intake {
     }
 
     public Command launch() {
-        return instant(() -> mode = Mode.LAUNCH).requiring(intakeMotor, transferMotor, blocker);
+        return instant(() -> mode = Mode.LAUNCH_TRANSFER_ONLY).requiring(intakeMotor, transferMotor, blocker);
     }
 
     public Command intake() {
@@ -97,54 +95,87 @@ public final class Intake {
     }
 
     // Best Launch Method, can set custom number of balls to launch, or wait until custom time runs out
+    // Uncomment once ball sensor is reliable
+
+//    public Command launchBalls(int count, double timeMs) {
+//        CommandBuilder shootSequence;
+//        if (count <= 0) {
+//            shootSequence = sequential(
+//                    launch(),
+//                    waitMs(timeMs),
+//                    off()
+//            );
+//        } else {
+//            AtomicInteger targetCount = new AtomicInteger(0);
+//            shootSequence = sequential(
+//                    instant(() -> targetCount.set(Math.max(0, RobotConstants.ballCount() - count))),
+//                    launch(),
+//                    race(
+//                            waitUntil(() -> RobotConstants.ballCount() <= targetCount.get()),
+//                            waitMs(timeMs)
+//                    ),
+//                    off()
+//            );
+//        }
+//
+//        return shootSequence.setConflictBehavior(ConflictBehavior.OVERRIDE);
+//    }
+
+    // Time based ball launcher for use until ball sensor is working
     public Command launchBalls(int count, double timeMs) {
         CommandBuilder shootSequence;
-        if (count <= 0) {
+
             shootSequence = sequential(
                     launch(),
                     waitMs(timeMs),
                     off()
             );
-        } else {
-            AtomicInteger targetCount = new AtomicInteger(0);
-            shootSequence = sequential(
-                    instant(() -> targetCount.set(Math.max(0, RobotConstants.ballCount() - count))),
-                    launch(),
-                    race(
-                            waitUntil(() -> RobotConstants.ballCount() <= targetCount.get()),
-                            waitMs(timeMs)
-                    ),
-                    off()
-            );
-        }
 
         return shootSequence.setConflictBehavior(ConflictBehavior.OVERRIDE);
     }
 
+    // Use after Ball Sensor is working
+
+//    public Command intakeBalls(int count, double timeMs) {
+//        CommandBuilder intakeSequence;
+//        if (count <= 0) {
+//            intakeSequence = sequential(
+//                    intake(),
+//                    waitMs(timeMs),
+//                    off()
+//            );
+//        } else {
+//            intakeSequence = sequential(
+//                    intake(),
+//                    race(
+//                            waitUntil(() -> RobotConstants.ballCount() >= count),
+//                            waitMs(timeMs)
+//                    ),
+//                    off()
+//            );
+//        }
+//
+//        return intakeSequence.setConflictBehavior(ConflictBehavior.OVERRIDE);
+//    }
+
+    // Use before BallSensor is reliable
     public Command intakeBalls(int count, double timeMs) {
         CommandBuilder intakeSequence;
-        if (count <= 0) {
-            intakeSequence = sequential(
+                    intakeSequence = sequential(
                     intake(),
                     waitMs(timeMs),
                     off()
             );
-        } else {
-            intakeSequence = sequential(
-                    intake(),
-                    race(
-                            waitUntil(() -> RobotConstants.ballCount() >= count),
-                            waitMs(timeMs)
-                    ),
-                    off()
-            );
-        }
 
         return intakeSequence.setConflictBehavior(ConflictBehavior.OVERRIDE);
     }
 
+    public void teleopIntakeBallCheck() {
+        if (mode == Mode.INTAKE && RobotConstants.ballCount() >= 4) off();
+    }
+
     public Command toggleLaunch() { // if mode is not Launch, run launch. Else, run off. For Feed and Launch OpMode
-        return conditional(() -> mode != Mode.LAUNCH, launch(), off());
+        return conditional(() -> mode != Mode.LAUNCH_TRANSFER_ONLY, launch(), off());
     }
 
     public Command toggleIntake() { // if mode is not Intake, run intake. Else, run off.
@@ -158,12 +189,15 @@ public final class Intake {
     public Command periodic() {
         return infinite(() -> {
             switch (mode) {
-                case LAUNCH:
+                case LAUNCH_TRANSFER_ONLY:
                     blocker.setPosition(unblockPosition);
                     transferMotor.setPower(inwardPower);
-                    if (RobotConstants.ballCount() < 4) {
-                        intakeMotor.setPower(inwardPower);
-                    } else intakeMotor.setPower(offPower);
+                    intakeMotor.setPower(offPower);
+                    break;
+                case LAUNCH_FULLINTAKE:
+                    blocker.setPosition(unblockPosition);
+                    transferMotor.setPower(inwardPower);
+                    intakeMotor.setPower(inwardPower);
                     break;
                 case OFF:
                     blocker.setPosition(blockPosition);
@@ -177,10 +211,8 @@ public final class Intake {
                     break;
                 case INTAKE:
                     blocker.setPosition(blockPosition);
-                    if (RobotConstants.ballCount() < 4) {
-                        intakeMotor.setPower(inwardPower);
-                        transferMotor.setPower(inwardPower);
-                    }
+                    intakeMotor.setPower(inwardPower);
+                    transferMotor.setPower(inwardPower);
                     break;
             }
 
@@ -195,7 +227,8 @@ public final class Intake {
     }
 
     public enum Mode {
-        LAUNCH,
+        LAUNCH_TRANSFER_ONLY,
+        LAUNCH_FULLINTAKE,
         INTAKE,
         OFF,
         REVERSE

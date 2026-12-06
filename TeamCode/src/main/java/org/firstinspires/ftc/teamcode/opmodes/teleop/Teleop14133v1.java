@@ -2,11 +2,13 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.controllers.ShootingController;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
+import org.firstinspires.ftc.teamcode.util.RumblePatterns;
 
 @TeleOp
 public class Teleop14133v1 extends RobotOpMode {
@@ -16,6 +18,7 @@ public class Teleop14133v1 extends RobotOpMode {
 
     @Override
     public void init() {
+        RobotConstants.isAuto = false;
         super.init(); //calls all init() methods in RobotOpMode
 
         drivetrain.follower.setPose(RobotConstants.currentPose);
@@ -35,14 +38,18 @@ public class Teleop14133v1 extends RobotOpMode {
 
             /** GAMEPAD 1 COMMANDS */
 
-            // Right Bumper to launch 4
-            if (gamepad1.rightBumperWasPressed() || gamepad2.rightBumperWasPressed()) intake.launchBalls(RobotConstants.ballCount(),2000).schedule();
+            // Right Bumper to launch 4. Will rumble if not in a shootable zone, but still shoot
+            if (gamepad1.rightBumperWasPressed() || gamepad2.rightBumperWasPressed()) {
+                if (!drivetrain.inShootableZone()) {
+                    RumblePatterns.playJamWarning(gamepad1);
+                    leds.signalNotShootableZone().schedule();
+                }
+                intake.launchBalls(4, 2000).schedule();
+            }
 
-            // Gamepad 2 Right Trigger to launch 1
+            // Gamepad 2 Right Trigger to launch 1.
             if (gamepad2.rightTriggerWasPressed()) {
-                if(RobotConstants.ballCount() > 0)
-                        intake.launchBalls(1,1000).schedule();
-                else intake.launchBalls(0,1000).schedule();
+                intake.launchBalls(1, 1000).schedule();
             }
 
             // Left Bumper to toggle intake on/off
@@ -97,10 +104,13 @@ public class Teleop14133v1 extends RobotOpMode {
 
             if (endGameTimer.seconds() > 114 && !endGameSignaled) { //120 seconds in a teleop
                 leds.signalEndgame().schedule();
-                gamepad1.rumble(30);
+                RumblePatterns.playEndgameWarning(gamepad1);
                 endGameSignaled = true;
             }
 
+            // If Intake is on and there are 4 balls, turns off intake automatically.
+            // Uncomment once ball counter is reliable!!!
+            // intake.teleopIntakeBallCheck();
 
             /** GAMEPAD 1 DRIVING COMMANDS */
 
@@ -124,4 +134,5 @@ public class Teleop14133v1 extends RobotOpMode {
 
         });
         }
+
 }

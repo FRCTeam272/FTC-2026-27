@@ -39,6 +39,9 @@ public abstract class RobotOpMode extends OpMode {
         context = new Context(this);
 
         drivetrain = new Drivetrain(context);
+        drivetrain.recalibratePinpoint(); //recalibrates pinpoint, but only if isAuto=true
+        // run this while robot is perfectly still, before other motors or servos are initialized
+
         //turret = new Turret(context);
         flywheel = new Flywheel(context);
         intake = new Intake(context);

@@ -27,6 +27,8 @@ public class RobotConstants {
     // default pose to avoid null errors
     public static Pose currentPose = new Pose(0, 0, 0);
 
+    public static Boolean isAuto = true; //true for autonomous, false for teleop
+
     public static double ballsLoaded = 0;
 
     public static double ballsLaunched = 0;
