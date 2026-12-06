@@ -66,8 +66,12 @@ public final class Intake {
         return mode;
     }
 
-    public Command launch() {
+    public Command launchTransferOnly() {
         return instant(() -> mode = Mode.LAUNCH_TRANSFER_ONLY).requiring(intakeMotor, transferMotor, blocker);
+    }
+
+    public Command launchFullIntake() {
+        return instant(() -> mode = Mode.LAUNCH_FULLINTAKE).requiring(intakeMotor, transferMotor, blocker);
     }
 
     public Command intake() {
@@ -87,11 +91,11 @@ public final class Intake {
     }
 
     public Command launch4ByTime() {
-        return launch().then(waitMs(2000)).then(off()).setConflictBehavior(ConflictBehavior.OVERRIDE);
+        return launchTransferOnly().then(waitMs(2000)).then(off()).setConflictBehavior(ConflictBehavior.OVERRIDE);
     }
 
     public Command launch1ByTime() {
-        return launch().then(waitMs(500)).then(off()).setConflictBehavior(ConflictBehavior.OVERRIDE);
+        return launchTransferOnly().then(waitMs(500)).then(off()).setConflictBehavior(ConflictBehavior.OVERRIDE);
     }
 
     // Best Launch Method, can set custom number of balls to launch, or wait until custom time runs out
@@ -126,7 +130,7 @@ public final class Intake {
         CommandBuilder shootSequence;
 
             shootSequence = sequential(
-                    launch(),
+                    launchTransferOnly(),
                     waitMs(timeMs),
                     off()
             );
@@ -175,7 +179,7 @@ public final class Intake {
     }
 
     public Command toggleLaunch() { // if mode is not Launch, run launch. Else, run off. For Feed and Launch OpMode
-        return conditional(() -> mode != Mode.LAUNCH_TRANSFER_ONLY, launch(), off());
+        return conditional(() -> mode != Mode.LAUNCH_FULLINTAKE, launchFullIntake(), off());
     }
 
     public Command toggleIntake() { // if mode is not Intake, run intake. Else, run off.

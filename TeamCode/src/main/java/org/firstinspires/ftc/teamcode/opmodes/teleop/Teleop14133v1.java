@@ -77,11 +77,11 @@ public class Teleop14133v1 extends RobotOpMode {
 
             //gamepad 2 Y to increase flywheel speed
             if (gamepad2.yWasPressed()) 
-                flywheel.setManualAdjust(25);
+                flywheel.setManualAdjust(5);
 
             //gamepad 2 A to decrease flywheel speed
             if (gamepad2.aWasPressed())
-                flywheel.setManualAdjust(-25);
+                flywheel.setManualAdjust(-5);
 
             //gamepad 2 B to reset manual adjustment on flywheel
             if (gamepad2.bWasPressed())

@@ -65,7 +65,7 @@ public final class Drivetrain implements AutoCloseable {
     }
 
     public Boolean inShootableZone() {
-        // Returns true if the robot is in front of a hive, but no closer than 20"
+        // Returns true if the robot is in front of a hive, but no closer than 32" to center
         Pose currentPose = follower.pose();
         boolean isLeft = currentPose.y() >= 70.75;
         Pose targetHive = isLeft ? ActiveHive.LEFT.goal : ActiveHive.RIGHT.goal;
@@ -74,7 +74,7 @@ public final class Drivetrain implements AutoCloseable {
         // For the left goal, currentPose.y() is >= targetHive.y(); for the right goal, <= targetHive.y()
         boolean yInFront = isLeft ? (currentPose.y() >= targetHive.y()) : (currentPose.y() <= targetHive.y());
 
-        return distance >= 20.0 && distance <= 90.0 && currentPose.x() > 10.0 && yInFront;
+        return distance >= 32.0 && distance <= 90.0 && currentPose.x() > 20.0 && currentPose.x() < 96.0 && yInFront;
     }
 
     // Resets both odometry pose and the driveOrHold pose to desired pose, so the robot can be picked up and moved to the reset position
