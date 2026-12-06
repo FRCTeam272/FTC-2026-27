@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.util.Context;
 
 @Config
 public final class Flywheel {
-    public static double kP = 0.008; //NOT R^2!!! Tune incrementally per instructions in SysldTuner
+    public static double kP = 0.0072; //NOT R^2!!! Tune incrementally per instructions in SysldTuner
     public static double kV = 0.0004;
     public static double kS = 0.2381;
     public static int velocityTolerance = 30;

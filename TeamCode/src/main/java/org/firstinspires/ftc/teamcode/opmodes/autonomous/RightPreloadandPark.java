@@ -19,30 +19,36 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
+import org.firstinspires.ftc.teamcode.controllers.ShootingController;
+import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 
 @Autonomous
 public class RightPreloadandPark extends RobotOpMode {
 
+    private ShootingController shootingController;
     private final PoseFactory poseFactory = PoseFactory.degrees(); // to work in degrees!
 
-    private final Pose start = poseFactory.of(47.59 + SIDE_OFFSET, FRONT_OFFSET, 270);
+    private final Pose start = poseFactory.of(47.25 + SIDE_OFFSET, FRONT_OFFSET, 270);
     private final Pose toLaunchPreload = poseFactory.of(HIVE_X, FRONT_OFFSET, 270);
     private final Pose toPark = poseFactory.of(6 + SIDE_OFFSET, 93, 270); // 93 for Right Side of park zone, 122 for Left Side
     private final Pose toParkControl1 = poseFactory.of(58, 36, 0);
     private final Pose toParkControl2 = poseFactory.of(6 + SIDE_OFFSET, 36, 0);
 
     public Path toLaunchPreload() {
-        return Paths.line(start, toLaunchPreload).constant(toLaunchPreload);
+        return line(start, toLaunchPreload).constant(toLaunchPreload);
     }
 
     public Path toPark() {
-        return Paths.curve(toLaunchPreload, toParkControl1, toParkControl2, toPark).reverseTangent();
+        return curve(toLaunchPreload, toParkControl1, toParkControl2, toPark).reverseTangent();
     }
 
     @Override
     public void init() {
         super.init();
+
+        RobotConstants.ballsLoaded = 4;
+        shootingController = new ShootingController(context, flywheel);
 
         drivetrain.follower.setPose(start);
         drivetrain.follower.update();
@@ -79,7 +85,11 @@ public class RightPreloadandPark extends RobotOpMode {
         wrapLoop(() -> {
             context.telemetry.addData("Follower mode", drivetrain.follower.isBusy());
 
-            // add your other methods needed in the loop here
+            shootingController.prepareForLocation(
+                    drivetrain.follower.pose(),
+                    drivetrain.follower.velocity().toVector(),
+                    drivetrain.follower.velocity().omega
+            );
         });
 
 
