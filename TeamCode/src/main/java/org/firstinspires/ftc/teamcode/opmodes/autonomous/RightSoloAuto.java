@@ -226,6 +226,7 @@ public class RightSoloAuto extends RobotOpMode {
 
     @Override
     public void init() {
+        RobotConstants.isAuto = true;
         super.init();
 
         RobotConstants.ballsLoaded = 4;
@@ -240,11 +241,7 @@ public class RightSoloAuto extends RobotOpMode {
     say("i am park") -- text to audible speech
     instant(flywheel::on) -- turns on the flywheel at the beginning of the auto
     waitUntil(flywheel::atTarget) -- waits until the flywheel is at the target velocity
-    intake.launch3() -- feeds balls into the launcher for 2 seconds
-    instant(intake::intake) -- starts the intake sequence - it will run until it gets 3 balls, make sure to turn it off manually as a safeguard!
-    instant(intake::off) -- turns off the intake
-    waitMs(2000) -- waits for 2 seconds (2000 Milli-Seconds)
-    vision.checkIfRightHiveUp(alliance()) //waits until the right hive is up and then returns true. Can also do Left Hive
+    intake.launchBalls(4,2000) -- feeds balls into the launcher for 2 seconds, or 4 balls
 
     sequential( - does each command in list order
     parallel( - does each command at the same time, waiting until all finish before moving on

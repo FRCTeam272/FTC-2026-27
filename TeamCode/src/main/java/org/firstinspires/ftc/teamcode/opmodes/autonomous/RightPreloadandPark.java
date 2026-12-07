@@ -45,6 +45,7 @@ public class RightPreloadandPark extends RobotOpMode {
 
     @Override
     public void init() {
+        RobotConstants.isAuto = true;
         super.init();
 
         RobotConstants.ballsLoaded = 4;

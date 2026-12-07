@@ -55,7 +55,7 @@ public final class RumblePatterns {
 
     public static void playEndgameWarning(Gamepad gamepad) {
         if (gamepad != null) {
-            gamepad.rumbleBlips(3);
+            gamepad.rumbleBlips(6);
         }
     }
 

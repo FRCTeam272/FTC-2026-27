@@ -157,6 +157,7 @@ public class LeftPartnerPreloadOnly extends RobotOpMode {
                 instant(flowerWedge::down),
 
                 //Check to see if left hive is up, give up after 10 seconds
+                say("hive check"),
                 race(
                         vision.checkIfLeftHiveUp(),
                         waitMs(10000)
@@ -199,6 +200,7 @@ public class LeftPartnerPreloadOnly extends RobotOpMode {
                 ),
 
                 //Check to see if left hive is up, give up after 5 seconds
+                say("hive check"),
                 race(
                         vision.checkIfLeftHiveUp(),
                         waitMs(5000)
@@ -322,6 +324,7 @@ public class LeftPartnerPreloadOnly extends RobotOpMode {
 
     @Override
     public void init() {
+        RobotConstants.isAuto = true;
         super.init();
 
         RobotConstants.ballsLoaded = 4;
@@ -336,9 +339,6 @@ public class LeftPartnerPreloadOnly extends RobotOpMode {
     say("i am park") -- text to audible speech
     instant(flywheel::on) -- turns on the flywheel at the beginning of the auto
     waitUntil(flywheel::atTarget) -- waits until the flywheel is at the target velocity
-    intake.launch3() -- feeds balls into the launcher for 2 seconds
-    instant(intake::intake) -- starts the intake sequence - it will run until it gets 3 balls, make sure to turn it off manually as a safeguard!
-    instant(intake::off) -- turns off the intake
     waitMs(2000) -- waits for 2 seconds (2000 Milli-Seconds)
     vision.checkIfRightHiveUp(alliance()) //waits until the right hive is up and then returns true. Can also do Left Hive
 

@@ -38,8 +38,17 @@ public class Teleop14133v1 extends RobotOpMode {
 
             /** GAMEPAD 1 COMMANDS */
 
-            // Right Bumper to launch 4. Will rumble if not in a shootable zone, but still shoot
-            if (gamepad1.rightBumperWasPressed() || gamepad2.rightBumperWasPressed()) {
+            // Gamepad 1 - Right Bumper to launch 4. Will rumble if not in a shootable zone, and NOT shoot
+            if (gamepad1.rightBumperWasPressed()) {
+                if (!drivetrain.inShootableZone()) {
+                    RumblePatterns.playJamWarning(gamepad1);
+                    leds.signalNotShootableZone().schedule();
+                }
+                else intake.launchBalls(4, 2000).schedule();
+            }
+
+            // Gamepad2 - Right Bumper to Launch 4-  OVERRIDE - Will rumble gamepad1, but still shoot
+            if (gamepad2.rightBumperWasPressed()) {
                 if (!drivetrain.inShootableZone()) {
                     RumblePatterns.playJamWarning(gamepad1);
                     leds.signalNotShootableZone().schedule();
@@ -48,7 +57,11 @@ public class Teleop14133v1 extends RobotOpMode {
             }
 
             // Gamepad 2 Right Trigger to launch 1.
-            if (gamepad2.rightTriggerWasPressed()) {
+            if (gamepad2.rightTriggerWasPressed()) { // OVERRIDE - Will rumble gamepad1, but still shoot
+                if (!drivetrain.inShootableZone()) {
+                    RumblePatterns.playJamWarning(gamepad1);
+                    leds.signalNotShootableZone().schedule();
+                }
                 intake.launchBalls(1, 1000).schedule();
             }
 
@@ -114,7 +127,7 @@ public class Teleop14133v1 extends RobotOpMode {
 
             /** GAMEPAD 1 DRIVING COMMANDS */
 
-            if (gamepad1.right_trigger > 0.1) { //gamepad 1 right trigger for turtle) {  //gamepad 1 right trigger for turtle
+            if (gamepad1.right_trigger > 0.1) { //gamepad 1 right trigger for turtle
                 drivetrain.speedScalar = 0.4;
             } else {drivetrain.speedScalar = 1.0;} //regular speed mode
 
@@ -125,14 +138,13 @@ public class Teleop14133v1 extends RobotOpMode {
                     -gamepad1.right_stick_x
             );
 
-            // Controls flywheel speed, eventually hood/turret based on field location and movement speed for SOTM
-            shootingController.prepareForLocation(
-                    drivetrain.follower.pose(),
-                    drivetrain.follower.velocity().toVector(),
-                    drivetrain.follower.velocity().omega
-            );
+                // Controls flywheel speed, eventually hood/turret based on field location and movement speed for SOTM
+                shootingController.prepareForLocation(
+                        drivetrain.follower.pose(),
+                        drivetrain.follower.velocity().toVector(),
+                        drivetrain.follower.velocity().omega
+                );
 
         });
-        }
-
+    }
 }

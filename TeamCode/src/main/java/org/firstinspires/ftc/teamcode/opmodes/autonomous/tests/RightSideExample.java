@@ -12,10 +12,12 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 
+@Disabled
 @Autonomous
 public class RightSideExample extends RobotOpMode {
 
@@ -37,6 +39,7 @@ public class RightSideExample extends RobotOpMode {
 
     @Override
     public void init() {
+        RobotConstants.isAuto = true;
         super.init();
 
         drivetrain.follower.setPose(startRight);

@@ -76,11 +76,11 @@ public class BallSensor {
                     break;
             }
 
-            context.telemetry.addData("Intake Sensor Pressed",!intakeSensor.getState());
-            context.telemetry.addData("Launcher Sensor Pressed",!launcherSensor.getState());
-            context.telemetry.addData("Intake Ball Count", RobotConstants.ballsLoaded);
-            context.telemetry.addData("Launcher Ball Count", RobotConstants.ballsLaunched);
-            context.telemetry.addData("Current Ball Count", RobotConstants.ballCount());
+            context.telemetry.addData("BallSensor/ Intake Pressed", intakePressed);
+            context.telemetry.addData("BallSensor/ Launcher Pressed",launcherPressed);
+            context.telemetry.addData("BallSensor/ Intake Count", RobotConstants.ballsLoaded);
+            context.telemetry.addData("BallSensor/ Launch Count", RobotConstants.ballsLaunched);
+            context.telemetry.addData("BallSensor/ Current Ball Count", RobotConstants.ballCount());
         });
     }
 
