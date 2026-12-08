@@ -24,9 +24,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public final class Intake {
     public static boolean logCurrent = false;
-    public static double inwardPower = 0.75;
+    public static double inwardPower =1;
     public static double offPower = 0;
-    public static double reversePower = -0.75;
+    public static double reversePower = -1;
     public static double shortReverseTimeMs = 2000; // was 150
 
     public static double blockPosition = 0.45;
@@ -130,7 +130,7 @@ public final class Intake {
         CommandBuilder shootSequence;
 
             shootSequence = sequential(
-                    launchTransferOnly(),
+                    launchFullIntake(),
                     waitMs(timeMs),
                     off()
             );
