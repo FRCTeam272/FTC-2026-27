@@ -29,8 +29,8 @@ public final class Intake {
     public static double reversePower = -0.75;
     public static double shortReverseTimeMs = 2000; // was 150
 
-    public static double blockPosition = 0.5;
-    public static double unblockPosition = 0.5;
+    public static double blockPosition = 0.45;
+    public static double unblockPosition = 0.7;
 
 
     // ================== MOTORS ================== \\
