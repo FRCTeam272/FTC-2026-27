@@ -29,6 +29,8 @@ public class RobotConstants {
 
     public static Boolean isAuto = true; //true for autonomous, false for teleop
 
+    public static boolean readyToLaunch = false;
+
     public static double ballsLoaded = 0;
 
     public static double ballsLaunched = 0;

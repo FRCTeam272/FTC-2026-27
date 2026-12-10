@@ -104,18 +104,22 @@ public class Leds {
                     case NOT_SHOOTABLE_ZONE:
                         blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.STROBE_RED);
                         break;
+                    case READY_TO_LAUNCH:
+                        blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.CP1_2_TWINKLES);
+                        break;
                 }
 
-                if (mode != Leds.Mode.ENDGAME && mode != Leds.Mode.HIVE_DETECTED && mode != Leds.Mode.NOT_SHOOTABLE_ZONE) {
-                    if (intakeMode == Intake.Mode.OFF) {
-                        setMode(Leds.Mode.TEAM_COLORS);
-                    } else if (intakeMode == Intake.Mode.LAUNCH_TRANSFER_ONLY || intakeMode == Intake.Mode.LAUNCH_FULLINTAKE) {
+                if (mode != Leds.Mode.ENDGAME && mode != Leds.Mode.NOT_SHOOTABLE_ZONE && mode != Leds.Mode.HIVE_DETECTED) {
+
+                    if (intakeMode == Intake.Mode.LAUNCH_TRANSFER_ONLY || intakeMode == Intake.Mode.LAUNCH_FULLINTAKE) {
                         setMode(Leds.Mode.LAUNCHING);
+                    } else if (RobotConstants.readyToLaunch) {
+                        setMode(Leds.Mode.READY_TO_LAUNCH);
                     } else if (intakeMode == Intake.Mode.INTAKE) {
                         setMode(Leds.Mode.INTAKING);
                     } else if (intakeMode == Intake.Mode.REVERSE) {
                         setMode(Leds.Mode.REVERSING);
-                    }
+                    } else setMode(Mode.TEAM_COLORS);
                 }
 
             context.telemetry.addData("Leds/mode", mode);
@@ -123,6 +127,6 @@ public class Leds {
     }
 
     public enum Mode {
-        OFF, TEAM_COLORS, INTAKING, REVERSING, LAUNCHING, HIVE_DETECTED, ENDGAME, NOT_SHOOTABLE_ZONE
+        OFF, TEAM_COLORS, INTAKING, REVERSING, LAUNCHING, HIVE_DETECTED, ENDGAME, NOT_SHOOTABLE_ZONE, READY_TO_LAUNCH
     }
 }

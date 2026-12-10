@@ -117,7 +117,9 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
                 sequential(
                         instant(flywheel::on),
                         follow(drivetrain.follower, toLaunchPreload()),
-                        waitUntil(flywheel::atTarget),
+                        race(
+                                waitUntil(flywheel::atTarget),
+                                waitMs(2500)),
                         intake.launchBalls(0,2500),
 
                         //Drive to garden, load from wall, then drive to LaunchRight

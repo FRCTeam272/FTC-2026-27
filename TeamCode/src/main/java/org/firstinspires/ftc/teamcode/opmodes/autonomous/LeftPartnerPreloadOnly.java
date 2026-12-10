@@ -216,7 +216,8 @@ public class LeftPartnerPreloadOnly extends RobotOpMode {
                 ),
                 follow(drivetrain.follower, toLaunchRight2()),
                 intake.launchBalls(4, 2500),
-                follow(drivetrain.follower, toPark())
+                follow(drivetrain.follower, toPark()),
+                instant(flywheel::off)
         );
 
         // Looks like partner didn't flip the hive, gotta go it alone

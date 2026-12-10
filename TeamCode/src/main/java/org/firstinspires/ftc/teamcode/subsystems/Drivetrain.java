@@ -56,6 +56,9 @@ public final class Drivetrain implements AutoCloseable {
         }
     }
 
+    public boolean autoAimIsOn() {
+        return lockAutoAim;
+    }
     public void lockAutoAim() {
         lockAutoAim = true;
     }

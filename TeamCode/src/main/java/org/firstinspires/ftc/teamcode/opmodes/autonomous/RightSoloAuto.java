@@ -130,13 +130,14 @@ public class RightSoloAuto extends RobotOpMode {
                 //Turn on Flywheel, wait until it's at speed, launch preload
                 instant(flywheel::on),
                 follow(drivetrain.follower, toLaunchPreload()),
-                waitUntil(flywheel::atTarget),
+                race(
+                        waitUntil(flywheel::atTarget),
+                        waitMs(2500)),
                 intake.launchBalls(4,1500),
 
                 //Drive to garden, load from wall, then drive to LaunchLeft
                 follow(drivetrain.follower, toLoadWall()),
                 parallel(
-
                         follow(drivetrain.follower, loadWall()),
                         intake.intakeBalls(4,500)),
                 follow(drivetrain.follower, toLaunchLeft()),
@@ -178,7 +179,8 @@ public class RightSoloAuto extends RobotOpMode {
                         waitMs(3000)
                 ),
                 intake.launchBalls(4,1500),
-                follow(drivetrain.follower, toPark())
+                follow(drivetrain.follower, toPark()),
+                instant(flywheel::off)
 
         );
 

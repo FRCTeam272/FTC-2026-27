@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.controllers.ShootingController;
+import org.firstinspires.ftc.teamcode.subsystems.Leds;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 import org.firstinspires.ftc.teamcode.util.RumblePatterns;
@@ -120,6 +121,14 @@ public class Teleop14133v1 extends RobotOpMode {
                 RumblePatterns.playEndgameWarning(gamepad1);
                 endGameSignaled = true;
             }
+
+            // to pass to LEDs to signal when ready to launch
+            if (drivetrain.inShootableZone() && drivetrain.autoAimIsOn()){
+                RobotConstants.readyToLaunch = true;
+            } else {
+                RobotConstants.readyToLaunch = false;
+            }
+
 
             // If Intake is on and there are 4 balls, turns off intake automatically.
             // Uncomment once ball counter is reliable!!!
