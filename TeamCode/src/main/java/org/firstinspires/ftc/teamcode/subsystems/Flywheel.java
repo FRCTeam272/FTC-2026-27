@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 
 import org.firstinspires.ftc.teamcode.util.Context;
 
@@ -38,8 +39,13 @@ public final class Flywheel {
         flywheelMotor = context.motor("flywheel");
         flywheelMotor.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        flywheelMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER); //was WITHOUT for original
+        // RUE limits max motor speed to 85% by default
+        // Raise that limit to 100%
+        MotorConfigurationType motorConfigurationType = flywheelMotor.getMotorType().clone();
+        motorConfigurationType.setAchieveableMaxRPMFraction(1.0);
+        flywheelMotor.setMotorType(motorConfigurationType);
 
+        flywheelMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER); //was WITHOUT for original
 
         flywheelMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
