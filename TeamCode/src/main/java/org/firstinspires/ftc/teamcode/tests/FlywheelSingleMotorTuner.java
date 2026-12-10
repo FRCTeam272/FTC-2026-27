@@ -12,13 +12,13 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 
-
+// 192.168.43.1:8080/dash
 //Tune F first, start very small, like 0.0000000001, and then keep removing zeros until it starts moving,
 //and gets as close as possible to the target without overshooting. Then start tuning P, again starting very small
 //and try to smooth it out.
 @Config
 @TeleOp
-public class SingleMotorTuner extends LinearOpMode {
+public class FlywheelSingleMotorTuner extends LinearOpMode {
     public static PIDFCoefficients MOTOR_VELO_PID = new PIDFCoefficients(0, 0, 0, 0);
 
     private final FtcDashboard dashboard = FtcDashboard.getInstance();
@@ -47,7 +47,7 @@ public class SingleMotorTuner extends LinearOpMode {
         batteryVoltageSensor = hardwareMap.voltageSensor.iterator().next();
         setPIDFCoefficients(myMotor, MOTOR_VELO_PID);
 
-        TuningController tuningController = new TuningController();
+        FlywheelTuningController flywheelTuningController = new FlywheelTuningController();
 
         double lastKp = 0.0;
         double lastKi = 0.0;
@@ -64,10 +64,10 @@ public class SingleMotorTuner extends LinearOpMode {
 
         if (isStopRequested()) return;
 
-        tuningController.start();
+        flywheelTuningController.start();
 
         while (!isStopRequested() && opModeIsActive()) {
-            double targetVelo = tuningController.update();
+            double targetVelo = flywheelTuningController.update();
             myMotor.setVelocity(targetVelo);
 
             telemetry.addData("targetVelocity", targetVelo);
@@ -76,7 +76,7 @@ public class SingleMotorTuner extends LinearOpMode {
             telemetry.addData("velocity", motorVelo);
             telemetry.addData("error", targetVelo - motorVelo);
 
-            telemetry.addData("upperBound", TuningController.rpmToTicksPerSecond(TuningController.TESTING_MAX_SPEED * 1.15));
+            telemetry.addData("upperBound", FlywheelTuningController.rpmToTicksPerSecond(FlywheelTuningController.TESTING_MAX_SPEED * 1.15));
             telemetry.addData("lowerBound", 0);
 
             if (lastKp != MOTOR_VELO_PID.p || lastKi != MOTOR_VELO_PID.i || lastKd != MOTOR_VELO_PID.d || lastKf != MOTOR_VELO_PID.f) {
@@ -88,7 +88,7 @@ public class SingleMotorTuner extends LinearOpMode {
                 lastKf = MOTOR_VELO_PID.f;
             }
 
-            tuningController.update();
+            flywheelTuningController.update();
             telemetry.update();
         }
     }
@@ -101,6 +101,6 @@ public class SingleMotorTuner extends LinearOpMode {
 
     public static double getMotorVelocityF() {
         // see https://docs.google.com/document/d/1tyWrXDfMidwYyP_5H4mZyVgaEswhOC35gvdmP-V-5hA/edit#heading=h.61g9ixenznbx
-        return 32767 * 60.0 / (TuningController.MOTOR_MAX_RPM * TuningController.MOTOR_TICKS_PER_REV);
+        return 32767 * 60.0 / (FlywheelTuningController.MOTOR_MAX_RPM * FlywheelTuningController.MOTOR_TICKS_PER_REV);
     }
 }

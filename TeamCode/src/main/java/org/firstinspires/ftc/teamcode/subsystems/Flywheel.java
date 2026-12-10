@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.util.Context;
 @Config
 public final class Flywheel {
 
-    public static PIDFCoefficients MOTOR_VELO_PID = new PIDFCoefficients(0, 0, 0, 0);
+    public static PIDFCoefficients MOTOR_VELO_PID = new PIDFCoefficients(22, 0, 0, 16.1); //tuned 12/10/26
 
     // Original BangBang Flywheel Method, didn't regain speed very well
 //    public static double kP = 0.0072; //NOT R^2!!! Tune incrementally per instructions in SysldTuner

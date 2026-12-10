@@ -11,13 +11,13 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 
 @Config
-public class TuningController {
+public class FlywheelTuningController {
     public static double MOTOR_TICKS_PER_REV = 28;
     public static double MOTOR_MAX_RPM = 5400; //was 5400 when wheel came apart
     public static double MOTOR_GEAR_RATIO = 1;
 
-    public static double TESTING_MAX_SPEED = 0.4 * MOTOR_MAX_RPM;
-    public static double TESTING_MIN_SPEED = 0.2 * MOTOR_MAX_RPM;
+    public static double TESTING_MAX_SPEED = 0.65 * MOTOR_MAX_RPM;
+    public static double TESTING_MIN_SPEED = 0.4 * MOTOR_MAX_RPM;
 
     public static double ZSTATE1_RAMPING_UP_DURATION = 3.5;
     public static double ZSTATE2_COASTING_1_DURATION = 4;
@@ -45,7 +45,7 @@ public class TuningController {
 
     private double currentTargetVelo = 0.0;
 
-    public TuningController() {
+    public FlywheelTuningController() {
         // Constructor remains empty
     }
 
