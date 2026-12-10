@@ -58,7 +58,7 @@ public final class Intake {
         transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // ================== SERVOS ================== \\
-        blocker = context.hardwareMap.get(Servo.class, "blocker");
+        blocker = context.servo("blocker");
 
     }
 

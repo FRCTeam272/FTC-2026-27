@@ -17,7 +17,7 @@ public class FlowerWedge {
 
     public FlowerWedge(Context context) {
         this.context = context;
-        wedgeServo = context.hardwareMap.get(Servo.class, "flowerWedge");
+        wedgeServo = context.servo("flowerWedge");
     }
 
     public void down() {

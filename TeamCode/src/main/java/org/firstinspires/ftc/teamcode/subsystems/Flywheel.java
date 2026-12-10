@@ -7,15 +7,20 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.util.Context;
 
 @Config
 public final class Flywheel {
-    public static double kP = 0.0072; //NOT R^2!!! Tune incrementally per instructions in SysldTuner
-    public static double kV = 0.0004;
-    public static double kS = 0.2948;
+
+    public static PIDFCoefficients MOTOR_VELO_PID = new PIDFCoefficients(0, 0, 0, 0);
+
+    // Original BangBang Flywheel Method, didn't regain speed very well
+//    public static double kP = 0.0072; //NOT R^2!!! Tune incrementally per instructions in SysldTuner
+//    public static double kV = 0.0004;
+//    public static double kS = 0.2948;
     public static int velocityTolerance = 30;
     private final DcMotorEx flywheelMotor;
 
@@ -33,7 +38,8 @@ public final class Flywheel {
         flywheelMotor = context.motor("flywheel");
         flywheelMotor.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        flywheelMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        flywheelMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER); //was WITHOUT for original
+
 
         flywheelMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
@@ -70,7 +76,7 @@ public final class Flywheel {
 
     public double getVelocity() {
         return flywheelMotor.getVelocity();
-    }
+    } // ticks/sec of motor
 
     public double getTarget() {
         return target;
@@ -81,23 +87,34 @@ public final class Flywheel {
     }
 
     public boolean atTarget() {
-        return Math.abs(flywheelMotor.getVelocity() - target) <= velocityTolerance;
+        return Math.abs( getVelocity() - target) <= velocityTolerance;
+    }
+
+    private void setPIDFCoefficients(DcMotorEx motor, PIDFCoefficients coefficients) {
+        motor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
+                coefficients.p, coefficients.i, coefficients.d, coefficients.f * 12 / batteryVoltageSensor.getVoltage()
+        ));
     }
 
     public Command periodic() {
         return infinite(() -> {
-            double voltage = batteryVoltageSensor.getVoltage();
-            double voltageScale = (voltage > 0) ? (12.0 / voltage) : 1.0;
+//            double voltage = batteryVoltageSensor.getVoltage();
+//            double voltageScale = (voltage > 0) ? (12.0 / voltage) : 1.0;
 
             switch (mode) {
                 case OFF:
                     flywheelMotor.setPower(0);
                     return;
                 case VELOCITY:
-                    double velocity = flywheelMotor.getVelocity();
-                    double power = (kP * (target - velocity) + kV * target + kS * Math.signum(target)) * voltageScale;
-//                    double power = kP * (target - velocity) + kV * target + kS * Math.signum(target);
-                    flywheelMotor.setPower(power);
+
+                    setPIDFCoefficients(flywheelMotor, MOTOR_VELO_PID);
+                    flywheelMotor.setVelocity(target);
+
+                    /// Original BangBang Flywheel Method
+//                    double velocity = flywheelMotor.getVelocity();
+//                    double power = (kP * (target - velocity) + kV * target + kS * Math.signum(target)) * voltageScale;
+////                    double power = kP * (target - velocity) + kV * target + kS * Math.signum(target);
+//                    flywheelMotor.setPower(power);
                     break;
             }
 

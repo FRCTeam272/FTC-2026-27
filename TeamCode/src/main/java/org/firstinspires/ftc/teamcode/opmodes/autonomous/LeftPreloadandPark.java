@@ -28,17 +28,18 @@ public class LeftPreloadandPark extends RobotOpMode {
     private ShootingController shootingController;
     private final PoseFactory poseFactory = PoseFactory.degrees(); // to work in degrees!
 
-    private final Pose start = poseFactory.of(50.19 + SIDE_OFFSET, 141.5 - FRONT_OFFSET, 180);
-    private final Pose toLaunchPreload = poseFactory.of(HIVE_X, 141.5 - FRONT_OFFSET, 180);
-    private final Pose toPark = poseFactory.of(12, 124, -19.179); // 93 for Right Side of park zone, 122 for Left Side
-    private final Pose toParkControl1 = poseFactory.of(HIVE_X, 108, 0);
+    private final Pose start = poseFactory.of(50.19 + SIDE_OFFSET, 141.5 - FRONT_OFFSET, 90);
+    private final Pose toLaunchPreload = poseFactory.of(HIVE_X, 141.5 - FRONT_OFFSET, 90);
+
+    private final Pose toPark = poseFactory.of(12, 122, 90); // 93 for Right Side of park zone, 122 for Left Side
+    private final Pose toParkControl1 = poseFactory.of(71, 84, 0);
 
     public Path toLaunchPreload() {
         return Paths.line(start, toLaunchPreload).constant(toLaunchPreload);
     }
 
     public Path toPark() {
-        return Paths.curve(toLaunchPreload, toParkControl1, toPark).reverseTangent();
+        return Paths.curve(toLaunchPreload, toParkControl1, toPark).linear(toLaunchPreload, toPark);
     }
 
     @Override
@@ -74,10 +75,13 @@ public class LeftPreloadandPark extends RobotOpMode {
                         follow(drivetrain.follower, toLaunchPreload()),
                         //Check to see if left hive is up, give up after 8 seconds
                         race(
-                                vision.checkIfLeftHiveUp(),
+                                sequential(
+                                        waitUntil(vision::leftHiveIsUp),
+                                        say("Left Hive is up")
+                                ),
                                 waitMs(8000)
                         ),
-                        intake.launchBalls(0,2500),
+                        intake.launchBalls(0,3000),
                         follow(drivetrain.follower, toPark()),
                         instant(flywheel::off)
         ));

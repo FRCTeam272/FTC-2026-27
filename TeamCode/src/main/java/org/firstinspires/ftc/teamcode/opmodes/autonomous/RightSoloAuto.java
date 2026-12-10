@@ -33,7 +33,7 @@ import org.firstinspires.ftc.teamcode.controllers.ShootingController;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 
-
+@Disabled
 @Autonomous
 public class RightSoloAuto extends RobotOpMode {
     private ElapsedTime autoTimer = new ElapsedTime();

@@ -104,7 +104,7 @@ public class Vision {
         // Decimation = 3 ..  Detect 2" Tag from 4  feet away at 30 Frames Per Second (default)
         // Decimation = 3 ..  Detect 5" Tag from 10 feet away at 30 Frames Per Second (default)
         // Note: Decimation can be changed on-the-fly to adapt during a match.
-        tagProcessor.setDecimation(3); //used 1 in Decode
+        tagProcessor.setDecimation(1); //used 1 in Decode
 
         //ballProcessor = new BallDetectorPipeline();
 
