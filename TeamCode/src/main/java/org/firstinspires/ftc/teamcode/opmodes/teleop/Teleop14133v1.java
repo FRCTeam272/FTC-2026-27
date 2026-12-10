@@ -136,12 +136,12 @@ public class Teleop14133v1 extends RobotOpMode {
 
             /** GAMEPAD 1 DRIVING COMMANDS */
 
-            if (gamepad1.right_trigger > 0.1) { //gamepad 1 right trigger for turtle
+            if (gamepad1.right_trigger > 0.3) { //gamepad 1 right trigger for turtle
                 drivetrain.speedScalar = 0.4;
             } else {drivetrain.speedScalar = 1.0;} //regular speed mode
 
             // Run field centric drive - check to see if AutoHold is activated
-            drivetrain.fieldCentricDrive(
+            drivetrain.fieldCentricDriveSmoothed(
                     -gamepad1.left_stick_y,
                     -gamepad1.left_stick_x,
                     -gamepad1.right_stick_x

@@ -66,4 +66,18 @@ public class Interpolation {
         while (angle > Math.PI) angle -= 2 * Math.PI;
         while (angle < -Math.PI) angle += 2 * Math.PI;
         return angle; }
+
+    /// For Smoothing drive inputs -
+    /// If p is very small (0.01), output is identical to input. Standard, unadultered joystick response
+    ///
+    /// If p is Moderate (2.0-3.0) Pushing the stick halfway (0.5) only outputs about 0.2 to 0.27 power.
+    ///     Smooth: Great for slow, precise strafing and aligning, while still hitting 100% power at full stick.
+    ///
+    /// If p is Large (5.0+) Most of the joystick's travel produces very low motor power, ramping up sharply only at the very edge.
+    ///     Ultra-fine: Very slow creeping movements for almost the entire stick range, with a sudden burst at the end.
+    public static double smooth(double input, double p)
+    {
+        return Math.signum(input)*
+                (Math.expm1(p*Math.abs(input))/Math.expm1(p));
+    }
 }

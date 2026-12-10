@@ -2,9 +2,11 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
+import static org.firstinspires.ftc.teamcode.controllers.Interpolation.smooth;
 import static java.lang.Thread.sleep;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.pedropathing.controllers.PIDController;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -24,6 +26,7 @@ public final class Drivetrain implements AutoCloseable {
     private GoBildaPinpointDriver pinpoint;
     private final Context context;
     public double speedScalar = 1;
+    private PIDController headingController;
     private boolean lockAutoAim = false;
 
     public Drivetrain(Context context) {
@@ -31,6 +34,8 @@ public final class Drivetrain implements AutoCloseable {
 
         follower = Constants.create(context.hardwareMap);
         pinpoint = context.hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+
+        headingController = new PIDController(1.5, 0, 0.1);
     }
 
     public void getPinpointStatus() {
@@ -104,6 +109,41 @@ public final class Drivetrain implements AutoCloseable {
 
             // Turn in that direction at a fixed rate (scaled by error)
             turn = Math.copySign(Math.min(Math.abs(headingError) / Math.PI, 1.0), headingError);
+
+            context.telemetry.addData("Drivetrain AutoAim turn power", turn);
+        }
+
+        DrivePowers powers = ManualDrive.fieldCentric(
+                forward,
+                lateral,
+                turn,
+                follower.pose().heading()
+        );
+
+        /** Use one or the other */
+        //follower.manual(powers);                     // does not hold position when driver input stops
+        ManualDrive.driveOrHold(follower, powers); //automatically holds position when driver input stops
+    }
+
+    // Field Centric Manual Drive for use in Teleop
+    // Refer to smooth method for definition of p
+    public void fieldCentricDriveSmoothed(double forward, double lateral, double turn) {
+        forward = smooth(forward, 2.2) * speedScalar;
+        lateral = smooth(lateral, 2.2) * speedScalar;
+        turn = smooth(turn*0.7, 1.5) * speedScalar;
+
+        //Autoaim for a fixed launcher facing 0 degrees on robot, (180 degrees launcher is corrected in Interpolation)
+        if (lockAutoAim) {
+            //write autoaim logic modifying rotate
+            double targetHeading = Interpolation.getAngleToNearestHive(follower.pose());
+            double currentHeading = follower.pose().heading();
+
+            // Replace robot heading command directly with the needed rotation
+            // Determine shortest rotation direction
+            double headingError = Interpolation.angleWrap(targetHeading - currentHeading);
+
+            // Turn in that direction at a fixed rate (scaled by error)
+            turn = headingController.calculate(targetHeading, headingError);
 
             context.telemetry.addData("Drivetrain AutoAim turn power", turn);
         }
