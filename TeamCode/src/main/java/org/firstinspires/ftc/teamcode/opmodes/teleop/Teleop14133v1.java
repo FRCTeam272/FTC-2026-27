@@ -70,7 +70,9 @@ public class Teleop14133v1 extends RobotOpMode {
             if (gamepad1.leftBumperWasPressed()|| gamepad2.leftBumperWasPressed()) intake.toggleIntake().schedule();
 
             // Left trigger to reverse intake
-            if (gamepad1.leftTriggerWasPressed() || gamepad2.leftTriggerWasPressed()) intake.toggleReverse().schedule();
+            if (gamepad1.left_trigger_pressed || gamepad2.left_trigger_pressed) intake.reverse().schedule();
+
+            if (gamepad1.leftTriggerWasReleased() || gamepad2.leftTriggerWasReleased()) intake.off().schedule();
 
             // Auto aim unlocks if the right stick is moved
             if (Math.abs(gamepad1.right_stick_x) >= 0.1) drivetrain.unlockAutoAim();
