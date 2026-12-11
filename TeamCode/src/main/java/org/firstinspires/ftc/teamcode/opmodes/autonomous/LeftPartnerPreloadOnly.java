@@ -78,7 +78,17 @@ public class LeftPartnerPreloadOnly extends RobotOpMode {
     private final Pose toLoadWallGIASegment3Start = poseFactory.of(22.75, 9, -86.5516);
     private final Pose toLoadWallGIASegment3End = poseFactory.of(22.75, 9, 180);
 
-
+/* Path Options
+    public Path toLaunchPreload() {
+        return Paths.line(start, toLaunchPreload)
+        .constant(toLaunchPreload)
+        .with(                                                          // use only the ones you need!
+                        Constants.foresightConfig.maxPathSpeed.at(0.8), // sets max path speed to 0.8 of max velocity
+                        Constants.foresightConfig.maxDecelerationScale.at(0.75),  // sets max deceleration to 0.75 of max velocity
+                        Constants.foresightConfig.headingDriveRatio.at(0.7) // sets heading drive ratio to 0.7
+                );
+    }
+    */
 
     /** INITIAL ROUTINE */
     public Path toLaunchPreload() {

@@ -37,6 +37,19 @@ public class LeftPreloadFlowerPark extends RobotOpMode {
     private final Pose toLaunchLeft = poseFactory.of(50, 120, getAngleToNearestHive(50, 120));
     private final Pose toLeftPark = poseFactory.of(12, 122, 90);
 
+
+    /* Path Options
+    public Path toLaunchPreload() {
+        return Paths.line(start, toLaunchPreload)
+        .constant(toLaunchPreload)
+        .with(                                                          // use only the ones you need!
+                        Constants.foresightConfig.maxPathSpeed.at(0.8), // sets max path speed to 0.8 of max velocity
+                        Constants.foresightConfig.maxDecelerationScale.at(0.75),  // sets max deceleration to 0.75 of max velocity
+                        Constants.foresightConfig.headingDriveRatio.at(0.7) // sets heading drive ratio to 0.7
+                );
+    }
+    */
+
     public Path toLaunchPreload() {
         return Paths.curve(start, toLaunchPreloadControl1, toLaunchPreload).linear(start, toLaunchPreload);
     }
