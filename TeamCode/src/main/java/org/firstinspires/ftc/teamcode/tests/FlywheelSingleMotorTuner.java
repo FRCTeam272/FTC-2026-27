@@ -4,8 +4,10 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
@@ -16,8 +18,9 @@ import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigu
 //Tune F first, start very small, like 0.0000000001, and then keep removing zeros until it starts moving,
 //and gets as close as possible to the target without overshooting. Then start tuning P, again starting very small
 //and try to smooth it out.
+@Disabled
 @Config
-@TeleOp
+@Utility
 public class FlywheelSingleMotorTuner extends LinearOpMode {
     public static PIDFCoefficients MOTOR_VELO_PID = new PIDFCoefficients(0, 0, 0, 0);
 
