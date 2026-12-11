@@ -8,8 +8,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.util.Context;
 
 public class FlowerWedge {
-    public static double upPosition = 0.4;
-    public static double downPosition = 0.6;
+    public static double upPosition = 1;
+    public static double downPosition = 0.23;
 
     private final Servo wedgeServo;
     private final Context context;

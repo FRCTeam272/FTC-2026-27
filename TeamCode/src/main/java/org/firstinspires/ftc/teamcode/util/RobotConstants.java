@@ -4,12 +4,12 @@ import com.pedropathing.math.Pose;
 
 public class RobotConstants {
     /** Wheelbase Constants from center of wheeled chassis */
-    public static double BACK_OFFSET = 5.67; // Offset from back of robot to center of wheelbase
-    public static double FRONT_OFFSET = 9.26; // Offset from front bumper to center of wheelbase
-    public static double  SIDE_OFFSET = 11.709 / 2; // Offset from side rails to center of wheelbase
+    public static double BACK_OFFSET = 5.625; // Offset from back of robot to center of wheelbase 5 5/8"
+    public static double FRONT_OFFSET = 9.625; // Offset from front bumper to center of wheelbase 9 5/8"
+    public static double  SIDE_OFFSET = 11.625 / 2; // Offset from side rails to center of wheelbase 11 5/8"
     public static double SIDE_BUMPER_OFFSET = 12.283 / 2; // Offset from side of front metal bumper to center of wheelbase
 
-    public static double FLOWER_WEDGE_OFFSET = 12; // Offset from front of flower wedge to center of wheelbase
+    public static double FLOWER_WEDGE_OFFSET = 13.375; // Offset from front of flower wedge to center of wheelbase 13 3/8"
 
     public static double ROTATION_OFFSET = Math.hypot(SIDE_BUMPER_OFFSET, FRONT_OFFSET) + 0.25; // Clearance required from wall to rotate robot, plus 1/4"
 

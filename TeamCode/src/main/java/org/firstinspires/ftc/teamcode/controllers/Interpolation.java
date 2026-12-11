@@ -11,11 +11,11 @@ public class Interpolation {
 
     private static final Interpolation2D flywheelVelocity = new BilinearInterpolation( //77.5 angle, 2 90mm flywheels
             new double[]{24, 58, 92}, // x position
-            new double[]{14, 24},         // y position
+            new double[]{9, 24},         // y position
             new double[][]{                // velocities at each point, TUNE BEFORE USE!
-                    {1320, 1280},          // (x1, y1), (x1, y2)
-                    {1300, 1260},          // (x2, y1), (x2, y2)
-                    {1320, 1280},          // (x3, y1), (x3, y2)
+                    {1340, 1300},          // (x1, y1), (x1, y2)
+                    {1320, 1280},          // (x2, y1), (x2, y2)
+                    {1340, 1300},          // (x3, y1), (x3, y2)
             });
 
     /** Returns the interpolation value for the current location, corrected for side of the field */

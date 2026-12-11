@@ -4,8 +4,6 @@ import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.infinite;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.commands.Commands.waitUntil;
-import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
@@ -20,13 +18,13 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.util.Context;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 
-import java.util.concurrent.atomic.AtomicInteger;
-
 public final class Intake {
     public static boolean logCurrent = false;
-    public static double inwardPower =1;
+    public static double intakePower =1;
     public static double offPower = 0;
     public static double reversePower = -1;
+
+    public static double launchPower =0.75;
     public static double shortReverseTimeMs = 2000; // was 150
 
     public static double blockPosition = 0.45;
@@ -195,13 +193,13 @@ public final class Intake {
             switch (mode) {
                 case LAUNCH_TRANSFER_ONLY:
                     blocker.setPosition(unblockPosition);
-                    transferMotor.setPower(inwardPower);
+                    transferMotor.setPower(launchPower);
                     intakeMotor.setPower(offPower);
                     break;
                 case LAUNCH_FULLINTAKE:
                     blocker.setPosition(unblockPosition);
-                    transferMotor.setPower(inwardPower);
-                    intakeMotor.setPower(inwardPower);
+                    transferMotor.setPower(launchPower);
+                    intakeMotor.setPower(intakePower);
                     break;
                 case OFF:
                     blocker.setPosition(blockPosition);
@@ -215,8 +213,8 @@ public final class Intake {
                     break;
                 case INTAKE:
                     blocker.setPosition(blockPosition);
-                    intakeMotor.setPower(inwardPower);
-                    transferMotor.setPower(inwardPower);
+                    intakeMotor.setPower(intakePower);
+                    transferMotor.setPower(intakePower);
                     break;
             }
 

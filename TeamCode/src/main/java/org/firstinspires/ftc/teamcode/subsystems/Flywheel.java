@@ -16,16 +16,18 @@ import org.firstinspires.ftc.teamcode.util.Context;
 @Config
 public final class Flywheel {
 
-    public static PIDFCoefficients MOTOR_VELO_PID = new PIDFCoefficients(22, 0, 0, 16.1); //tuned 12/10/26
+    public static PIDFCoefficients MOTOR_VELO_PID = new PIDFCoefficients(40, 0, 0, 16.6); //tuned 12/11/26
 
     // Original BangBang Flywheel Method, didn't regain speed very well
 //    public static double kP = 0.0072; //NOT R^2!!! Tune incrementally per instructions in SysldTuner
 //    public static double kV = 0.0004;
 //    public static double kS = 0.2948;
     public static int velocityTolerance = 30;
-    private final DcMotorEx flywheelMotor;
+    public static double VOLTAGE_THRESHOLD = 0.25; // Re-sync PIDF if battery voltage drops/rises by 0.25V
 
+    private final DcMotorEx flywheelMotor;
     private VoltageSensor batteryVoltageSensor;
+    private double lastUpdatedVoltage = 0;
     private final Context context;
     private Mode mode = Mode.OFF;
     private double target = 0; //was 1500, put at 0 once there is a shooting controller
@@ -50,6 +52,7 @@ public final class Flywheel {
         flywheelMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         batteryVoltageSensor = context.hardwareMap.voltageSensor.iterator().next();
+        setPIDFCoefficients(flywheelMotor, MOTOR_VELO_PID);
     }
 
     public void setTarget(double target) {
@@ -97,38 +100,39 @@ public final class Flywheel {
     }
 
     private void setPIDFCoefficients(DcMotorEx motor, PIDFCoefficients coefficients) {
-        motor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
-                coefficients.p, coefficients.i, coefficients.d, coefficients.f * 12 / batteryVoltageSensor.getVoltage()
-        ));
+        double currentVoltage = batteryVoltageSensor.getVoltage();
+        if (currentVoltage > 0) {
+            motor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
+                    coefficients.p, coefficients.i, coefficients.d, coefficients.f * 12.0 / currentVoltage
+            ));
+            lastUpdatedVoltage = currentVoltage;
+        }
+    }
+
+    private void updatePIDFIfVoltageChanged() {
+        double currentVoltage = batteryVoltageSensor.getVoltage();
+        if (lastUpdatedVoltage == 0 || Math.abs(currentVoltage - lastUpdatedVoltage) >= VOLTAGE_THRESHOLD) {
+            setPIDFCoefficients(flywheelMotor, MOTOR_VELO_PID);
+        }
     }
 
     public Command periodic() {
         return infinite(() -> {
-//            double voltage = batteryVoltageSensor.getVoltage();
-//            double voltageScale = (voltage > 0) ? (12.0 / voltage) : 1.0;
-
             switch (mode) {
                 case OFF:
+                    flywheelMotor.setVelocity(0);
                     flywheelMotor.setPower(0);
                     break;
                 case VELOCITY:
-
-                    setPIDFCoefficients(flywheelMotor, MOTOR_VELO_PID);
+                    updatePIDFIfVoltageChanged();
                     flywheelMotor.setVelocity(target);
-
-                    /// Original BangBang Flywheel Method
-//                    double velocity = flywheelMotor.getVelocity();
-//                    double power = (kP * (target - velocity) + kV * target + kS * Math.signum(target)) * voltageScale;
-////                    double power = kP * (target - velocity) + kV * target + kS * Math.signum(target);
-//                    flywheelMotor.setPower(power);
                     break;
             }
 
             context.telemetry.addData("Flywheel/velocity", getVelocity());
             context.telemetry.addData("Flywheel/target", target);
             context.telemetry.addData("Flywheel/manualAdjust", manualAdjust);
-//            context.telemetry.addData("Flywheel/voltage", voltage);
-
+            context.telemetry.addData("Flywheel/voltage", batteryVoltageSensor.getVoltage());
         });
     }
 
