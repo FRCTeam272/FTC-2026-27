@@ -13,9 +13,9 @@ public class Interpolation {
             new double[]{24, 58, 92}, // x position
             new double[]{9, 24},         // y position
             new double[][]{                // velocities at each point, TUNE BEFORE USE!
-                    {1340, 1300},          // (x1, y1), (x1, y2)
-                    {1320, 1280},          // (x2, y1), (x2, y2)
-                    {1340, 1300},          // (x3, y1), (x3, y2)
+                    {1300, 1280},          // (x1, y1), (x1, y2)
+                    {1220, 1200},          // (x2, y1), (x2, y2)
+                    {1300, 1280},          // (x3, y1), (x3, y2)
             });
 
     /** Returns the interpolation value for the current location, corrected for side of the field */

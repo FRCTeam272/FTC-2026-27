@@ -28,11 +28,11 @@ public class LeftPreloadandPark extends RobotOpMode {
     private ShootingController shootingController;
     private final PoseFactory poseFactory = PoseFactory.degrees(); // to work in degrees!
 
-    private final Pose start = poseFactory.of(50.19 + SIDE_OFFSET, 141.5 - FRONT_OFFSET, 90);
+    private final Pose start = poseFactory.of(50.375 + SIDE_OFFSET, 141.5 - FRONT_OFFSET, 90);
     private final Pose toLaunchPreload = poseFactory.of(HIVE_X, 141.5 - FRONT_OFFSET, 90);
 
-    private final Pose toPark = poseFactory.of(12, 122, 90); // 93 for Right Side of park zone, 122 for Left Side
-    private final Pose toParkControl1 = poseFactory.of(71, 84, 0);
+    private final Pose toPark = poseFactory.of(12, 120, 90); // 93 for Right Side of park zone, 122 for Left Side
+    private final Pose toParkControl1 = poseFactory.of(71, 100, 0);
 
 
     /* Path Options
@@ -87,6 +87,7 @@ public class LeftPreloadandPark extends RobotOpMode {
                 sequential(
                         instant(flywheel::on),
                         follow(drivetrain.follower, toLaunchPreload()),
+                        waitMs(3000),
                         //Check to see if left hive is up, give up after 8 seconds
                         race(
                                 sequential(
@@ -95,7 +96,7 @@ public class LeftPreloadandPark extends RobotOpMode {
                                 ),
                                 waitMs(8000)
                         ),
-                        intake.launchBalls(0,3000),
+                        intake.launchBalls(0,2500),
                         follow(drivetrain.follower, toPark()),
                         instant(flywheel::off)
         ));

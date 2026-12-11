@@ -21,9 +21,9 @@ public final class Flywheel {
     // Original BangBang Flywheel Method, didn't regain speed very well
 //    public static double kP = 0.0072; //NOT R^2!!! Tune incrementally per instructions in SysldTuner
 //    public static double kV = 0.0004;
-//    public static double kS = 0.2948;
+//    public static double kS = 0.2464;
 
-    public static double pkS = 0.04, pkV = 0.0003937, pkP = 0.003; //p stands for pollen (from the code I copied it from)
+    public static double pkS = 0.2464, pkV = 0.0004, pkP = 0.009;//p stands for pollen (from the code I copied it from)
     private final DcMotorEx flywheelMotor;
     private VoltageSensor batteryVoltageSensor;
     private double lastUpdatedVoltage = 0;
@@ -34,7 +34,7 @@ public final class Flywheel {
     private final double MAX_VELOCITY = 2000; // max allowed target velocity
     public static int velocityTolerance = 30;
     public static double VOLTAGE_THRESHOLD = 0.25; // Re-sync PIDF if battery voltage drops/rises by 0.25V
-    public static double powerThreshold = 140;
+    public static double powerThreshold = 10;
     private long atSpeedSince = -1;
 
     public Flywheel(Context context) {

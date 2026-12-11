@@ -21,6 +21,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.controllers.ShootingController;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 
@@ -30,10 +31,13 @@ public class LeftPreloadFlowerPark extends RobotOpMode {
     private ShootingController shootingController;
     private final PoseFactory poseFactory = PoseFactory.degrees(); // to work in degrees!
 
-    private final Pose start = poseFactory.of(50.19 + SIDE_OFFSET, 141.5 - FRONT_OFFSET, 90);
+    private final Pose start = poseFactory.of(50.375 + SIDE_OFFSET, 141.5 - FRONT_OFFSET, 90);
     private final Pose toLaunchPreload = poseFactory.of(50, 120, getAngleToNearestHive(50, 120));
-    private final Pose toLaunchPreloadControl1 = poseFactory.of(70, 85, 0);
-    private final Pose loadLeftFlower = poseFactory.of(46.75, 141.5-FLOWER_WEDGE_OFFSET+3, 90);
+    private final Pose toLaunchPreloadControl1 = poseFactory.of(70, 100, 0);
+    private final Pose loadLeftFlower = poseFactory.of(46.75, 141.5-FLOWER_WEDGE_OFFSET+2, 90);
+    private final Pose flowerShimmyBack = poseFactory.of(46.75, 141.5-FLOWER_WEDGE_OFFSET+3.5, 90);
+    private final Pose flowerShimmyForward = poseFactory.of(46.75, 141.5-FLOWER_WEDGE_OFFSET +1.75, 90);
+
     private final Pose toLaunchLeft = poseFactory.of(50, 120, getAngleToNearestHive(50, 120));
     private final Pose toLeftPark = poseFactory.of(12, 122, 90);
 
@@ -58,8 +62,20 @@ public class LeftPreloadFlowerPark extends RobotOpMode {
         return Paths.line(toLaunchPreload, loadLeftFlower).linear(toLaunchPreload, loadLeftFlower);
     }
 
+    public Path flowerShimmyBack() {
+        return Paths.line(loadLeftFlower, flowerShimmyBack).constant(flowerShimmyBack)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.25));
+    }
+
+    public Path flowerShimmyForward() {
+        return Paths.line(flowerShimmyBack, flowerShimmyForward).constant(flowerShimmyForward)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.25));
+    }
+
     public Path toLaunchLeft() {
-        return Paths.line(loadLeftFlower, toLaunchLeft).linear(loadLeftFlower, toLaunchLeft);
+        return Paths.line(flowerShimmyForward, toLaunchLeft).linear(flowerShimmyForward, toLaunchLeft);
     }
 
     public Path toLeftPark() {
@@ -106,18 +122,25 @@ public class LeftPreloadFlowerPark extends RobotOpMode {
                                 ),
                                 waitMs(10000)
                         ),
-                        intake.launchBalls(0,3000),
+                        intake.launchBalls(0, 3000),
 
                         // Go to left flower, intake from flower
+
                         parallel(
-                                follow(drivetrain.follower, loadLeftFlower()),
-                                intake.intakeBalls(4,4000)),
+                                sequential(
+                                        follow(drivetrain.follower, loadLeftFlower()),
+                                        follow(drivetrain.follower, flowerShimmyBack()),
+                                        follow(drivetrain.follower, flowerShimmyForward()),
+                                        follow(drivetrain.follower, flowerShimmyBack()),
+                                        follow(drivetrain.follower, flowerShimmyForward())
+                                ),
+                                intake.intakeBalls(4, 3500)),
 
                         // back away from flower, raise wedge, launch balls
                         follow(drivetrain.follower, toLaunchLeft()),
                         parallel(
                                 instant(flowerWedge::up),
-                                intake.launchBalls(4,2500)
+                                intake.launchBalls(4, 2500)
                         ),
 
                         //go park

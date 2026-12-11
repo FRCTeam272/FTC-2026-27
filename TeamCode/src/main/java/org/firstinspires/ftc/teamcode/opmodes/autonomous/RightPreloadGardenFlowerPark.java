@@ -26,6 +26,7 @@ import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.controllers.ShootingController;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 
@@ -39,11 +40,16 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
     private final Pose toLaunchPreload = poseFactory.of(HIVE_X, FRONT_OFFSET, 270);
     private final Pose toLoadWall = poseFactory.of(24, SIDE_BUMPER_OFFSET, 180);
     private final Pose toLoadWallControl1 = poseFactory.of(40, 26, 0);
-    private final Pose loadWall = poseFactory.of(FRONT_OFFSET, SIDE_BUMPER_OFFSET, 180);
+    private final Pose loadWall = poseFactory.of(FRONT_OFFSET+1, SIDE_BUMPER_OFFSET + 0.5, 180);
+
+    private final Pose gardenShimmyBack = poseFactory.of(15, SIDE_BUMPER_OFFSET + 0.5, 180);
+    private final Pose gardenShimmyForward = poseFactory.of(FRONT_OFFSET +1, SIDE_BUMPER_OFFSET + 0.5, 180);
     private final Pose toLaunchRight = poseFactory.of(HIVE_X, 12, 270);
     private final Pose toLaunchRightControl1 = poseFactory.of(34, 26, 0);
     private final Pose toLoadCenterFlower = poseFactory.of(22.5, 46.75, 180);
-    private final Pose loadCenterFlower = poseFactory.of(FLOWER_WEDGE_OFFSET + 3, 46.75, 180);
+    private final Pose loadCenterFlower = poseFactory.of(FLOWER_WEDGE_OFFSET + 1.75, 46.75, 180);
+    private final Pose flowerShimmyBack = poseFactory.of(FLOWER_WEDGE_OFFSET+3.5, 46.75, 180);
+    private final Pose flowerShimmyForward = poseFactory.of(FLOWER_WEDGE_OFFSET +1.75, 46.75, 180);
     private final Pose toLaunchRight2 = poseFactory.of(HIVE_X, 12, 270);
     private final Pose toLaunchRight2Control1 = poseFactory.of(30, 50, 0);
     private final Pose toLaunchRight2Segment1Heading = poseFactory.of(58, 12, 180);
@@ -75,11 +81,25 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
     }
 
     public Path loadWall() {
-        return Paths.line(toLoadWall, loadWall).linear(toLoadWall, loadWall);
+        return Paths.line(toLoadWall, loadWall).linear(toLoadWall, loadWall)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.25));
+    }
+
+    public Path gardenShimmyBack() {
+        return Paths.line(loadWall, gardenShimmyBack).constant(gardenShimmyBack)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.25));
+    }
+
+    public Path gardenShimmyForward() {
+        return Paths.line(gardenShimmyBack, gardenShimmyForward).constant(gardenShimmyForward)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.25));
     }
 
     public Path toLaunchRight() {
-        return Paths.curve(loadWall, toLaunchRightControl1, toLaunchRight).linear(loadWall, toLaunchRight);
+        return Paths.curve(gardenShimmyForward, toLaunchRightControl1, toLaunchRight).linear(gardenShimmyForward, toLaunchRight);
     }
 
     public Path toLoadCenterFlower() {
@@ -90,8 +110,20 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
         return Paths.line(toLoadCenterFlower, loadCenterFlower).constant(loadCenterFlower);
     }
 
+    public Path flowerShimmyBack() {
+        return Paths.line(loadCenterFlower, flowerShimmyBack).constant(flowerShimmyBack)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.25));
+    }
+
+    public Path flowerShimmyForward() {
+        return Paths.line(flowerShimmyBack, flowerShimmyForward).constant(flowerShimmyForward)
+                .with(
+                        Constants.foresightConfig.maxPathSpeed.at(0.25));
+    }
+
     public Path toLaunchRight2() {
-        return Paths.curve(loadCenterFlower, toLaunchRight2Control1, toLaunchRight2).heading(Interpolator.piecewise().until(0.5, Interpolator.constant(toLaunchRight2Segment1Heading)).until(1, Interpolator.linear(toLaunchRight2Segment2Start, toLaunchRight2Segment2End)));
+        return Paths.curve(flowerShimmyForward, toLaunchRight2Control1, toLaunchRight2).heading(Interpolator.piecewise().until(0.5, Interpolator.constant(toLaunchRight2Segment1Heading)).until(1, Interpolator.linear(toLaunchRight2Segment2Start, toLaunchRight2Segment2End)));
     }
 
     public Path toPark() {
@@ -130,25 +162,31 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
                 sequential(
                         instant(flywheel::on),
                         follow(drivetrain.follower, toLaunchPreload()),
-                        race(
-                                waitUntil(flywheel::atTarget),
-                                waitMs(2500)),
+//                        race(
+//                                waitUntil(flywheel::atTarget),
+//                                waitMs(2500)),
+                        waitMs(3000),
                         intake.launchBalls(0,2500),
 
                         //Drive to garden, load from wall, then drive to LaunchRight
                         follow(drivetrain.follower, toLoadWall()),
                         parallel(
-
-                                follow(drivetrain.follower, loadWall()),
-                                intake.intakeBalls(4,500)),
+                                sequential(
+                                        follow(drivetrain.follower, loadWall()),
+                                        follow(drivetrain.follower, gardenShimmyBack()),
+                                        follow(drivetrain.follower, gardenShimmyForward()),
+                                        follow(drivetrain.follower, gardenShimmyBack()),
+                                        follow(drivetrain.follower, gardenShimmyForward())
+                                ),
+                                intake.intakeBalls(4,4000)),
                         follow(drivetrain.follower, toLaunchRight()),
 
                         //Check to see if right hive is up, assume it is up after 10 seconds, launch balls and drop wedge
                         race(
                                 vision.checkIfRightHiveUp(),
-                                waitMs(10000)
+                                waitMs(5000)
                         ),
-                        intake.launchBalls(4,1500),
+                        intake.launchBalls(4,2500),
 
                         // Drive to center flower while lowering wedge, load
                         parallel(
@@ -157,8 +195,14 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
                                         waitMs(500),
                                         instant(flowerWedge::down))),
                         parallel(
-                                follow(drivetrain.follower, loadCenterFlower()),
-                                intake.intakeBalls(4,1500)),
+                                sequential(
+                                        follow(drivetrain.follower, loadCenterFlower()),
+                                        follow(drivetrain.follower, flowerShimmyBack()),
+                                        follow(drivetrain.follower, flowerShimmyForward()),
+                                        follow(drivetrain.follower, flowerShimmyBack()),
+                                        follow(drivetrain.follower, flowerShimmyForward())
+                                ),
+                                intake.intakeBalls(4,3500)),
 
                         // Drive back to right launch position, raising wedge while driving
                         parallel(
@@ -168,7 +212,7 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
                                         instant(flowerWedge::up))),
 
                         // launch last set of balls, go park
-                        intake.launchBalls(4,1500),
+                        intake.launchBalls(4,2500),
                         follow(drivetrain.follower, toPark()),
                         instant(flywheel::off)
         ));

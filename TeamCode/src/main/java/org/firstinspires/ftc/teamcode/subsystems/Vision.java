@@ -104,7 +104,7 @@ public class Vision {
         // Decimation = 3 ..  Detect 2" Tag from 4  feet away at 30 Frames Per Second (default)
         // Decimation = 3 ..  Detect 5" Tag from 10 feet away at 30 Frames Per Second (default)
         // Note: Decimation can be changed on-the-fly to adapt during a match.
-        tagProcessor.setDecimation(1); //used 1 in Decode
+        tagProcessor.setDecimation(3); //used 1 in Decode
 
         //ballProcessor = new BallDetectorPipeline();
 
@@ -222,45 +222,33 @@ public class Vision {
         List<AprilTagDetection> currentDetections = tagProcessor.getDetections();
 
         for (AprilTagDetection detection : currentDetections) {
-            AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
-            if ((clusterDet.metadata.name.equals("RED SCORING") && clusterDet.ftcPose.roll > Math.abs(90))
-                    || (clusterDet.metadata.name.equals("BLUE AUDIENCE") && clusterDet.ftcPose.roll > Math.abs(90))) {
-                context.telemetry.addData("Vision/isLeftHiveUp angle", clusterDet.ftcPose.roll);
-                return true;
+            if (detection instanceof AprilTagClusterDetection) {
+                AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
+                if (clusterDet.metadata != null && clusterDet.ftcPose != null) {
+                    if ((clusterDet.metadata.name.equals("RED AUDIENCE") || clusterDet.metadata.name.equals("BLUE SCORING"))
+                            && Math.abs(clusterDet.ftcPose.roll) > 90) {
+                        context.telemetry.addData("Vision/isLeftHiveUp angle", clusterDet.ftcPose.roll);
+                        return true;
+                    }
+                }
             }
         }
         return false;
     }
 
-//    private Boolean isRightHiveUp(Alliance alliance) {
-//        List<AprilTagDetection> currentDetections = tagProcessor.getDetections();
-//
-//        for (AprilTagDetection detection : currentDetections) {
-//            AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
-//            if (alliance == Alliance.RED) { //look for Red Audience Tag to be upside down
-//                if (clusterDet.metadata.name.equals("RED AUDIENCE") && clusterDet.ftcPose.roll > Math.abs(90)) {
-//                    context.telemetry.addData("Vision/isLeftHiveUp angle", clusterDet.ftcPose.roll);
-//                    return true;
-//                }
-//            } else if (alliance == Alliance.BLUE) { //look for Blue Scoring Tag to be upside down
-//                if (clusterDet.metadata.name.equals("BLUE SCORING") && clusterDet.ftcPose.roll > Math.abs(90)) {
-//                    context.telemetry.addData("Vision/isLeftHiveUp angle", clusterDet.ftcPose.roll);
-//                    return true;
-//                }
-//            }
-//        }
-//        return false;
-//    }
-
     public Boolean rightHiveIsUp() {
         List<AprilTagDetection> currentDetections = tagProcessor.getDetections();
 
         for (AprilTagDetection detection : currentDetections) {
-            AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
-            if ((clusterDet.metadata.name.equals("BLUE SCORING") && clusterDet.ftcPose.roll > Math.abs(90))
-                    || (clusterDet.metadata.name.equals("RED AUDIENCE") && clusterDet.ftcPose.roll > Math.abs(90))) {
-                context.telemetry.addData("Vision/isRightHiveUp angle", clusterDet.ftcPose.roll);
-                return true;
+            if (detection instanceof AprilTagClusterDetection) {
+                AprilTagClusterDetection clusterDet = (AprilTagClusterDetection) detection;
+                if (clusterDet.metadata != null && clusterDet.ftcPose != null) {
+                    if ((clusterDet.metadata.name.equals("BLUE AUDIENCE") || clusterDet.metadata.name.equals("RED SCORING"))
+                            && Math.abs(clusterDet.ftcPose.roll) > 90) {
+                        context.telemetry.addData("Vision/isRightHiveUp angle", clusterDet.ftcPose.roll);
+                        return true;
+                    }
+                }
             }
         }
         return false;

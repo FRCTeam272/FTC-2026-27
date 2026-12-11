@@ -88,10 +88,11 @@ public class RightPreloadandPark extends RobotOpMode {
                 sequential(
                         instant(flywheel::on),
                         follow(drivetrain.follower, toLaunchPreload()),
-                        race(
-                                waitUntil(flywheel::atTarget),
-                                waitMs(3000)),
-                        intake.launchBalls(0,3000),
+//                        race(
+//                                waitUntil(flywheel::atTarget),
+//                                waitMs(5000)),
+                        waitMs(3000),
+                        intake.launchBalls(0,2500),
                         instant(flywheel::off),
                         follow(drivetrain.follower, toPark())
         ));

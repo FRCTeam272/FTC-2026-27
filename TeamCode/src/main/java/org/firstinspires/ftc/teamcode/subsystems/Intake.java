@@ -24,7 +24,7 @@ public final class Intake {
     public static double offPower = 0;
     public static double reversePower = -1;
 
-    public static double launchPower =0.75;
+    public static double launchPower =0.7;
     public static double shortReverseTimeMs = 2000; // was 150
 
     public static double blockPosition = 0.45;
