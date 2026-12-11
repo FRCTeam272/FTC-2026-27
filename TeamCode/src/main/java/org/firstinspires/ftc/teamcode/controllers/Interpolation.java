@@ -47,7 +47,7 @@ public class Interpolation {
         return angleWrap(angle);
     }
 
-    /** Returns the absolute heading (degrees) to the nearest Hive.  */
+    /** Returns the absolute heading (degrees) to the nearest Hive. For aiming in auto coordinates */
     public static double getAngleToNearestHive(double x, double y) { //Angle to closet Hive in Degrees
         Pose target;
         if (y < 70.75) {

@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.infinite;
 
-import static org.firstinspires.ftc.teamcode.controllers.Interpolation.smooth;
 import static java.lang.Thread.sleep;
 
 import com.acmerobotics.dashboard.config.Config;
@@ -91,6 +90,20 @@ public final class Drivetrain implements AutoCloseable {
         follower.hold(pose);
     }
 
+    /// For Smoothing drive inputs - Try starting with 2.2 for forward/strafe, 1.5 for turn
+    /// If p is very small (0.01), output is identical to input. Standard, unadultered joystick response
+    ///
+    /// If p is Moderate (2.0-3.0) Pushing the stick halfway (0.5) only outputs about 0.2 to 0.27 power.
+    ///     Smooth: Great for slow, precise strafing and aligning, while still hitting 100% power at full stick.
+    ///
+    /// If p is Large (5.0+) Most of the joystick's travel produces very low motor power, ramping up sharply only at the very edge.
+    ///     Ultra-fine: Very slow creeping movements for almost the entire stick range, with a sudden burst at the end.
+    public static double smooth(double input, double p)
+    {
+        return Math.signum(input)*
+                (Math.expm1(p*Math.abs(input))/Math.expm1(p));
+    }
+
    // Field Centric Manual Drive for use in Teleop
     public void fieldCentricDrive(double forward, double lateral, double turn) {
         forward = forward * speedScalar;
@@ -169,6 +182,7 @@ public final class Drivetrain implements AutoCloseable {
             RobotConstants.currentPose = follower.pose();
 
             context.addPose("Drivetrain/current", follower.pose());
+            context.telemetry.addData("Drivetrain/current degrees ", follower.pose().x() + ", " + follower.pose().y() + ", " + Math.toDegrees(follower.pose().heading()));
             context.telemetry.addData("Drivetrain AutoAim locked", lockAutoAim);
         });
     }

@@ -37,12 +37,23 @@ public class RightPreloadandPark extends RobotOpMode {
     private final Pose toParkControl1 = poseFactory.of(58, 36, 0);
     private final Pose toParkControl2 = poseFactory.of(6 + SIDE_OFFSET, 36, 0);
 
+    /* Path Options
     public Path toLaunchPreload() {
-        return line(start, toLaunchPreload).constant(toLaunchPreload);
+        return Paths.line(start, toLaunchPreload)
+        .constant(toLaunchPreload)
+        .with(                                                          // use only the ones you need!
+                        Constants.foresightConfig.maxPathSpeed.at(0.8), // sets max path speed to 0.8 of max velocity
+                        Constants.foresightConfig.maxDecelerationScale.at(0.75),  // sets max deceleration to 0.75 of max velocity
+                        Constants.foresightConfig.headingDriveRatio.at(0.7) // sets heading drive ratio to 0.7
+                );
+    }
+    */
+    public Path toLaunchPreload() {
+        return Paths.line(start, toLaunchPreload).constant(toLaunchPreload);
     }
 
     public Path toPark() {
-        return curve(toLaunchPreload, toParkControl1, toParkControl2, toPark).reverseTangent();
+        return Paths.curve(toLaunchPreload, toParkControl1, toParkControl2, toPark).reverseTangent();
     }
 
     @Override
@@ -64,6 +75,7 @@ public class RightPreloadandPark extends RobotOpMode {
     waitUntil(flywheel::atTarget) -- waits until the flywheel is at the target velocity
     intake.launchBalls(4,2000) -- feeds balls into the launcher for 2 seconds, or 4 balls
 
+
     sequential( - does each command in list order
     parallel( - does each command at the same time, waiting until all finish before moving on
     race( - like parallel, but as soon as 1 finishes, it cancels the others and moves on
@@ -78,7 +90,7 @@ public class RightPreloadandPark extends RobotOpMode {
                         follow(drivetrain.follower, toLaunchPreload()),
                         race(
                                 waitUntil(flywheel::atTarget),
-                                waitMs(2500)),
+                                waitMs(10000)),
                         intake.launchBalls(0,2500),
                         follow(drivetrain.follower, toPark()),
                         instant(flywheel::off)

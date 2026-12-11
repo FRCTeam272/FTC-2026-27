@@ -54,6 +54,18 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
     private final Pose toParkControl2 = poseFactory.of(6 + SIDE_OFFSET, 36, 0);
     private final Pose toParkSegment1Heading = poseFactory.of(12, 92, 270);
 
+    /* Path Options
+    public Path toLaunchPreload() {
+        return Paths.line(start, toLaunchPreload)
+        .constant(toLaunchPreload)
+        .with(                                                          // use only the ones you need!
+                        Constants.foresightConfig.maxPathSpeed.at(0.8), // sets max path speed to 0.8 of max velocity
+                        Constants.foresightConfig.maxDecelerationScale.at(0.75),  // sets max deceleration to 0.75 of max velocity
+                        Constants.foresightConfig.headingDriveRatio.at(0.7) // sets heading drive ratio to 0.7
+                );
+    }
+    */
+
     public Path toLaunchPreload() {
         return Paths.line(start, toLaunchPreload).constant(toLaunchPreload);
     }
@@ -104,6 +116,7 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
     instant(flywheel::on) -- turns on the flywheel at the beginning of the auto
     waitUntil(flywheel::atTarget) -- waits until the flywheel is at the target velocity
     intake.launchBalls(4,2000) -- feeds balls into the launcher for 2 seconds, or 4 balls
+
 
     sequential( - does each command in list order
     parallel( - does each command at the same time, waiting until all finish before moving on
