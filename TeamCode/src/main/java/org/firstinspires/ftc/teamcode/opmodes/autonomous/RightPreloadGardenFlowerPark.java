@@ -1,16 +1,12 @@
 package org.firstinspires.ftc.teamcode.opmodes.autonomous;
 
-import static com.pedropathing.api.Paths.curve;
-import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
 import static org.firstinspires.ftc.teamcode.util.RobotConstants.FLOWER_WEDGE_OFFSET;
 import static org.firstinspires.ftc.teamcode.util.RobotConstants.FRONT_OFFSET;
 import static org.firstinspires.ftc.teamcode.util.RobotConstants.HIVE_X;
@@ -38,12 +34,10 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
 
     private final Pose start = poseFactory.of(47.25 + SIDE_OFFSET, FRONT_OFFSET, 270);
     private final Pose toLaunchPreload = poseFactory.of(HIVE_X, FRONT_OFFSET, 270);
-    private final Pose toLoadWall = poseFactory.of(24, SIDE_BUMPER_OFFSET, 180);
+    private final Pose toLoadWall = poseFactory.of(10, FRONT_OFFSET, 270);
     private final Pose toLoadWallControl1 = poseFactory.of(40, 26, 0);
-    private final Pose loadWall = poseFactory.of(FRONT_OFFSET+1, SIDE_BUMPER_OFFSET + 0.5, 180);
-
-    private final Pose gardenShimmyBack = poseFactory.of(15, SIDE_BUMPER_OFFSET + 0.5, 180);
-    private final Pose gardenShimmyForward = poseFactory.of(FRONT_OFFSET +1, SIDE_BUMPER_OFFSET + 0.5, 180);
+    private final Pose loadWall = poseFactory.of(SIDE_BUMPER_OFFSET+0.5, FRONT_OFFSET, 270);
+    private final Pose loadWallControl1 = poseFactory.of(9, 17, 0);
     private final Pose toLaunchRight = poseFactory.of(HIVE_X, 12, 270);
     private final Pose toLaunchRightControl1 = poseFactory.of(34, 26, 0);
     private final Pose toLoadCenterFlower = poseFactory.of(22.5, 46.75, 180);
@@ -68,6 +62,11 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
                         Constants.foresightConfig.maxPathSpeed.at(0.8), // sets max path speed to 0.8 of max velocity
                         Constants.foresightConfig.maxDecelerationScale.at(0.75),  // sets max deceleration to 0.75 of max velocity
                         Constants.foresightConfig.headingDriveRatio.at(0.7) // sets heading drive ratio to 0.7
+
+                        // Allows parametric completion earlier (default is 0.025, meaning t >= 0.975)
+        Constants.foresightConfig.parametricTConstraint.at(0.15),
+        // Shortens the settling window once parametric completion is reached (default is 100ms)
+        Constants.foresightConfig.timeoutConstraint.at(50.0)
                 );
     }
     */
@@ -77,29 +76,26 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
     }
 
     public Path toLoadWall() {
-        return Paths.curve(toLaunchPreload, toLoadWallControl1, toLoadWall).linear(toLaunchPreload, toLoadWall);
+        return Paths.curve(toLaunchPreload, toLoadWallControl1, toLoadWall).constant(toLoadWall)
+                .with(
+                        // Allows parametric completion earlier (default is 0.025, meaning t >= 0.975)
+                        Constants.foresightConfig.parametricTConstraint.at(0.15),
+                        // Shortens the settling window once parametric completion is reached (default is 100ms)
+                        Constants.foresightConfig.timeoutConstraint.at(50.0));
     }
 
     public Path loadWall() {
-        return Paths.line(toLoadWall, loadWall).linear(toLoadWall, loadWall)
+        return Paths.curve(toLoadWall, loadWallControl1, loadWall).constant(loadWall)
                 .with(
-                        Constants.foresightConfig.maxPathSpeed.at(0.25));
-    }
-
-    public Path gardenShimmyBack() {
-        return Paths.line(loadWall, gardenShimmyBack).constant(gardenShimmyBack)
-                .with(
-                        Constants.foresightConfig.maxPathSpeed.at(0.25));
-    }
-
-    public Path gardenShimmyForward() {
-        return Paths.line(gardenShimmyBack, gardenShimmyForward).constant(gardenShimmyForward)
-                .with(
-                        Constants.foresightConfig.maxPathSpeed.at(0.25));
+                        Constants.foresightConfig.maxPathSpeed.at(0.25),
+                        // Allows parametric completion earlier (default is 0.025, meaning t >= 0.975)
+                        Constants.foresightConfig.parametricTConstraint.at(0.15),
+                        // Shortens the settling window once parametric completion is reached (default is 100ms)
+                        Constants.foresightConfig.timeoutConstraint.at(50.0) );
     }
 
     public Path toLaunchRight() {
-        return Paths.curve(gardenShimmyForward, toLaunchRightControl1, toLaunchRight).linear(gardenShimmyForward, toLaunchRight);
+        return Paths.curve(loadWall, toLaunchRightControl1, toLaunchRight).linear(loadWall, toLaunchRight);
     }
 
     public Path toLoadCenterFlower() {
@@ -107,7 +103,13 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
     }
 
     public Path loadCenterFlower() {
-        return Paths.line(toLoadCenterFlower, loadCenterFlower).constant(loadCenterFlower);
+        return Paths.line(toLoadCenterFlower, loadCenterFlower).constant(loadCenterFlower)
+                .with(
+                        // Allows parametric completion earlier (default is 0.025, meaning t >= 0.975)
+                        Constants.foresightConfig.parametricTConstraint.at(0.15),
+                        // Shortens the settling window once parametric completion is reached (default is 100ms)
+                        Constants.foresightConfig.timeoutConstraint.at(50.0)
+                );
     }
 
     public Path flowerShimmyBack() {
@@ -119,7 +121,11 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
     public Path flowerShimmyForward() {
         return Paths.line(flowerShimmyBack, flowerShimmyForward).constant(flowerShimmyForward)
                 .with(
-                        Constants.foresightConfig.maxPathSpeed.at(0.25));
+                        Constants.foresightConfig.maxPathSpeed.at(0.25),
+                        // Allows parametric completion earlier (default is 0.025, meaning t >= 0.975)
+                        Constants.foresightConfig.parametricTConstraint.at(0.15),
+                        // Shortens the settling window once parametric completion is reached (default is 100ms)
+                        Constants.foresightConfig.timeoutConstraint.at(50.0));
     }
 
     public Path toLaunchRight2() {
@@ -169,16 +175,16 @@ public class RightPreloadGardenFlowerPark extends RobotOpMode {
                         intake.launchBalls(0,2500),
 
                         //Drive to garden, load from wall, then drive to LaunchRight
-                        follow(drivetrain.follower, toLoadWall()),
                         parallel(
                                 sequential(
-                                        follow(drivetrain.follower, loadWall()),
-                                        follow(drivetrain.follower, gardenShimmyBack()),
-                                        follow(drivetrain.follower, gardenShimmyForward()),
-                                        follow(drivetrain.follower, gardenShimmyBack()),
-                                        follow(drivetrain.follower, gardenShimmyForward())
+                                        follow(drivetrain.follower, toLoadWall()),
+                                        follow(drivetrain.follower, loadWall())
                                 ),
-                                intake.intakeBalls(4,4000)),
+                                sequential(
+                                        waitMs(1000),
+                                        intake.intakeBalls(4,3000)
+                                )
+                        ),
                         follow(drivetrain.follower, toLaunchRight()),
 
                         //Check to see if right hive is up, assume it is up after 10 seconds, launch balls and drop wedge

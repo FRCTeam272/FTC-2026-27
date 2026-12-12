@@ -50,6 +50,11 @@ public class LeftPreloadFlowerPark extends RobotOpMode {
                         Constants.foresightConfig.maxPathSpeed.at(0.8), // sets max path speed to 0.8 of max velocity
                         Constants.foresightConfig.maxDecelerationScale.at(0.75),  // sets max deceleration to 0.75 of max velocity
                         Constants.foresightConfig.headingDriveRatio.at(0.7) // sets heading drive ratio to 0.7
+
+                        // Allows parametric completion earlier (default is 0.025, meaning t >= 0.975)
+        Constants.foresightConfig.parametricTConstraint.at(0.15),
+        // Shortens the settling window once parametric completion is reached (default is 100ms)
+        Constants.foresightConfig.timeoutConstraint.at(50.0)
                 );
     }
     */
@@ -59,7 +64,12 @@ public class LeftPreloadFlowerPark extends RobotOpMode {
     }
 
     public Path loadLeftFlower() {
-        return Paths.line(toLaunchPreload, loadLeftFlower).linear(toLaunchPreload, loadLeftFlower);
+        return Paths.line(toLaunchPreload, loadLeftFlower).linear(toLaunchPreload, loadLeftFlower)
+                .with(
+                        // Allows parametric completion earlier (default is 0.025, meaning t >= 0.975)
+                        Constants.foresightConfig.parametricTConstraint.at(0.15),
+                        // Shortens the settling window once parametric completion is reached (default is 100ms)
+                        Constants.foresightConfig.timeoutConstraint.at(50.0));
     }
 
     public Path flowerShimmyBack() {
@@ -71,7 +81,11 @@ public class LeftPreloadFlowerPark extends RobotOpMode {
     public Path flowerShimmyForward() {
         return Paths.line(flowerShimmyBack, flowerShimmyForward).constant(flowerShimmyForward)
                 .with(
-                        Constants.foresightConfig.maxPathSpeed.at(0.25));
+                        Constants.foresightConfig.maxPathSpeed.at(0.25),
+                        // Allows parametric completion earlier (default is 0.025, meaning t >= 0.975)
+                        Constants.foresightConfig.parametricTConstraint.at(0.15),
+                        // Shortens the settling window once parametric completion is reached (default is 100ms)
+                        Constants.foresightConfig.timeoutConstraint.at(50.0));
     }
 
     public Path toLaunchLeft() {
