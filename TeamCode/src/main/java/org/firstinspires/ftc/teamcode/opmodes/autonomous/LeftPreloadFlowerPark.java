@@ -34,12 +34,12 @@ public class LeftPreloadFlowerPark extends RobotOpMode {
     private final Pose start = poseFactory.of(50.375 + SIDE_OFFSET, 141.5 - FRONT_OFFSET, 90);
     private final Pose toLaunchPreload = poseFactory.of(50, 120, getAngleToNearestHive(50, 120));
     private final Pose toLaunchPreloadControl1 = poseFactory.of(70, 100, 0);
-    private final Pose loadLeftFlower = poseFactory.of(46.75, 141.5-FLOWER_WEDGE_OFFSET+2, 90);
-    private final Pose flowerShimmyBack = poseFactory.of(46.75, 141.5-FLOWER_WEDGE_OFFSET+3.5, 90);
-    private final Pose flowerShimmyForward = poseFactory.of(46.75, 141.5-FLOWER_WEDGE_OFFSET +1.75, 90);
+    private final Pose loadLeftFlower = poseFactory.of(45.5, 141.5-FLOWER_WEDGE_OFFSET-2, 90);
+    private final Pose flowerShimmyBack = poseFactory.of(45.5, 141.5-FLOWER_WEDGE_OFFSET-4.25, 90);
+    private final Pose flowerShimmyForward = poseFactory.of(45.5, 141.5-FLOWER_WEDGE_OFFSET -2.5, 90);
 
     private final Pose toLaunchLeft = poseFactory.of(50, 120, getAngleToNearestHive(50, 120));
-    private final Pose toLeftPark = poseFactory.of(12, 122, 90);
+    private final Pose toLeftPark = poseFactory.of(12, 119, 90);
 
 
     /* Path Options
@@ -126,8 +126,14 @@ public class LeftPreloadFlowerPark extends RobotOpMode {
         schedule(
                 sequential(
                         instant(flywheel::on),
-                        follow(drivetrain.follower, toLaunchPreload()),
-                        instant(flowerWedge::down),
+                        parallel(
+                                sequential(
+                                        waitMs(500),
+                                        instant(flowerWedge::down)),
+
+                                follow(drivetrain.follower, toLaunchPreload())
+                        ),
+
                         //Check to see if left hive is up, give up after 8 seconds
                         race(
                                 sequential(

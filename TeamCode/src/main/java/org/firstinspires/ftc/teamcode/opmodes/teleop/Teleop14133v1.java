@@ -40,21 +40,25 @@ public class Teleop14133v1 extends RobotOpMode {
             /** GAMEPAD 1 COMMANDS */
 
             // Gamepad 1 - Right Bumper to launch 4. Will rumble if not in a shootable zone, and NOT shoot
-            if (gamepad1.rightBumperWasPressed()) {
+            if (gamepad1.right_bumper) {
                 if (!drivetrain.inShootableZone()) {
                     RumblePatterns.playJamWarning(gamepad1);
                     leds.signalNotShootableZone().schedule();
                 }
-                else intake.launchBalls(4, 2000).schedule();
+                else intake.launchFullIntake().schedule();
+            }
+
+            if (gamepad1.rightBumperWasReleased() || gamepad2.rightBumperWasReleased()) {
+                intake.off().schedule();
             }
 
             // Gamepad2 - Right Bumper to Launch 4-  OVERRIDE - Will rumble gamepad1, but still shoot
-            if (gamepad2.rightBumperWasPressed()) {
+            if (gamepad2.right_bumper) {
                 if (!drivetrain.inShootableZone()) {
                     RumblePatterns.playJamWarning(gamepad1);
                     leds.signalNotShootableZone().schedule();
                 }
-                intake.launchBalls(4, 2000).schedule();
+                intake.launchFullIntake().schedule();
             }
 
             // Gamepad 2 Right Trigger to launch 1.
