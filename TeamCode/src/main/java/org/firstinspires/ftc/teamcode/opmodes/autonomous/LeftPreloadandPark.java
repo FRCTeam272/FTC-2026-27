@@ -113,6 +113,10 @@ public class LeftPreloadandPark extends RobotOpMode {
                     drivetrain.follower.velocity().omega
 
             );
+
+            if (flywheel.wasShotFiredThisLoop()) {
+                leds.signalShotFired().schedule();
+            }
         });
 
     }

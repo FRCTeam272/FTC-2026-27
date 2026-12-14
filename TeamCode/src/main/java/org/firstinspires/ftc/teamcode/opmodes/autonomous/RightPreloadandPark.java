@@ -108,6 +108,10 @@ public class RightPreloadandPark extends RobotOpMode {
                     drivetrain.follower.velocity().toVector(),
                     drivetrain.follower.velocity().omega
             );
+
+            if (flywheel.wasShotFiredThisLoop()) {
+                leds.signalShotFired().schedule();
+            }
         });
 
     }

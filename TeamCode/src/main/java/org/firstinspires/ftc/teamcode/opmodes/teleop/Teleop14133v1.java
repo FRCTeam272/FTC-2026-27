@@ -122,6 +122,10 @@ public class Teleop14133v1 extends RobotOpMode {
 
             /** TIMER OR BOOLEAN COMMANDS */
 
+            if (flywheel.wasShotFiredThisLoop()) {
+                leds.signalShotFired().schedule();
+            }
+
             if (endGameTimer.seconds() > 114 && !endGameSignaled) { //120 seconds in a teleop
                 leds.signalEndgame().schedule();
                 RumblePatterns.playEndgameWarning(gamepad1);

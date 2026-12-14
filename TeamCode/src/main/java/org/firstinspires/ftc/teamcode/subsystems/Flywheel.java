@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 
 import org.firstinspires.ftc.teamcode.util.Context;
+import org.firstinspires.ftc.teamcode.util.RobotConstants;
 
 @Config
 public final class Flywheel {
@@ -37,6 +38,27 @@ public final class Flywheel {
     public static double powerThreshold = 10;
     private long atSpeedSince = -1;
 
+    ///Shot Detector Variables
+    private double baselineVelocity = 0;
+    private boolean shotInProgress = false;
+    private int shotCount = 0;
+    private long shotStartTime = 0;
+    private double totalRecoveryTimeMs = 0;
+    private int recoveryCount = 0;
+    private double lastRecoveryTimeMs = 0;
+    private double averageRecoveryTimeMs = 0;
+    private boolean hasInitiallySpooledUp = false;
+    private boolean shotDetectedThisLoop = false;
+
+    public boolean wasShotFiredThisLoop() {
+        return shotDetectedThisLoop;
+    }
+
+    // Tuning constants (in ticks per second)
+    private static final double DROP_THRESHOLD = 150.0; // Velocity drop needed to trigger a shot
+    private static final double RECOVERY_THRESHOLD = 50.0; // How close to baseline to reset
+    private static final double ALPHA = 0.05; // Smoothing factor (lower = slower baseline adaptation)
+
     public Flywheel(Context context) {
         this.context = context;
 
@@ -54,7 +76,6 @@ public final class Flywheel {
         flywheelMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         batteryVoltageSensor = context.hardwareMap.voltageSensor.iterator().next();
-//        setPIDFCoefficients(flywheelMotor, MOTOR_VELO_PID);
     }
 
     public void setTarget(double target) {
@@ -75,14 +96,22 @@ public final class Flywheel {
 
     public void off() {
         mode = Mode.OFF;
+        hasInitiallySpooledUp = false;
+        shotInProgress = false;
     }
 
     public void on() {
         mode = Mode.VELOCITY;
+        hasInitiallySpooledUp = false;
+        shotInProgress = false;
     }
 
     public void toggle() {
-        mode = mode == Mode.OFF ? Mode.VELOCITY : Mode.OFF;
+        if (mode == Mode.OFF) {
+            on();
+        } else {
+            off();
+        }
     }
 
     public double getVelocity() {
@@ -97,10 +126,6 @@ public final class Flywheel {
         return manualAdjust;
     }
 
-//    public boolean atTarget() {
-//        return Math.abs( getVelocity() - target) <= velocityTolerance;
-//    }
-
     public boolean atTarget() {
         if (mode == Mode.OFF || target <= 0) {
             return false;
@@ -108,16 +133,6 @@ public final class Flywheel {
         double settleMs = 20;
         return atSpeedSince >= 0 && System.nanoTime() - atSpeedSince >= (long) (settleMs * 1e6);
     }
-
-//    private void setPIDFCoefficients(DcMotorEx motor, PIDFCoefficients coefficients) {
-//        double currentVoltage = batteryVoltageSensor.getVoltage();
-//        if (currentVoltage > 0) {
-//            motor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(
-//                    coefficients.p, coefficients.i, coefficients.d, coefficients.f * 12.0 / currentVoltage
-//            ));
-//            lastUpdatedVoltage = currentVoltage;
-//        }
-//    }
 
     /// Bang-Bang + Feedforward/P
     /// To minimize recovery time between shots in FTC, a hybrid Bang-Bang + Feedforward/PID controller
@@ -151,25 +166,73 @@ public final class Flywheel {
         flywheelMotor.setPower(pollenPower);
     }
 
-//    private void updatePIDFIfVoltageChanged() {
-//        double currentVoltage = batteryVoltageSensor.getVoltage();
-//        if (lastUpdatedVoltage == 0 || Math.abs(currentVoltage - lastUpdatedVoltage) >= VOLTAGE_THRESHOLD) {
-//            setPIDFCoefficients(flywheelMotor, MOTOR_VELO_PID);
-//        }
-//    }
+    /**
+     * Call this once per loop cycle while the flywheel is spinning.
+     * @return true on the exact loop cycle a shot is detected.
+     */
+    public boolean shotDetector() {
+        if (!hasInitiallySpooledUp) {
+            if (atTarget()) {
+                hasInitiallySpooledUp = true;
+            } else {
+                return false;
+            }
+        }
+
+        double currentVelocity = getVelocity();
+
+        // Initialize baseline on first run
+        if (baselineVelocity == 0 && currentVelocity > 100) {
+            baselineVelocity = currentVelocity;
+        }
+
+        // Only update the baseline when a shot isn't actively dragging the wheel down
+        if (!shotInProgress) {
+            baselineVelocity = (ALPHA * currentVelocity) + ((1.0 - ALPHA) * baselineVelocity);
+        }
+
+        double drop = baselineVelocity - currentVelocity;
+        boolean shotDetectedThisLoop = false;
+
+        // Detect the sudden dip in RPM, logs the system time
+        if (!shotInProgress && drop > DROP_THRESHOLD) {
+            shotInProgress = true;
+            shotStartTime = System.nanoTime();
+            shotDetectedThisLoop = true;
+        }
+        // Reset once the flywheel recovers so we don't double-count the same ball
+        // Update recovery time metrics
+        else if (shotInProgress && drop < RECOVERY_THRESHOLD) {
+            shotInProgress = false;
+            long recoveryDurationNs = System.nanoTime() - shotStartTime;
+            lastRecoveryTimeMs = recoveryDurationNs / 1e6;
+            totalRecoveryTimeMs += lastRecoveryTimeMs;
+            recoveryCount++;
+            averageRecoveryTimeMs = totalRecoveryTimeMs / recoveryCount;
+        }
+
+        return shotDetectedThisLoop;
+    }
+
 
     public Command periodic() {
         return infinite(() -> {
+            shotDetectedThisLoop = false;
             switch (mode) {
                 case OFF:
                     //flywheelMotor.setVelocity(0);
                     flywheelMotor.setPower(0);
                     break;
                 case VELOCITY:
-                    //updatePIDFIfVoltageChanged();
-                    //flywheelMotor.setVelocity(target);
-
                     updateFeedforward();
+
+                    // Checks for a shot every loop cycle, updates shotCount if a shot is detected
+                    if(shotDetector()) {
+                        RobotConstants.ballsLaunched++;
+                        shotDetectedThisLoop = true;
+                        context.telemetry.addLine("Shot Fired");
+                    }
+
                     break;
             }
 
@@ -177,6 +240,8 @@ public final class Flywheel {
             context.telemetry.addData("Flywheel/target", target);
             context.telemetry.addData("Flywheel/manualAdjust", manualAdjust);
             context.telemetry.addData("Flywheel/voltage", batteryVoltageSensor.getVoltage());
+            context.telemetry.addData("Flywheel/lastRecoveryMs", lastRecoveryTimeMs);
+            context.telemetry.addData("Flywheel/avgRecoveryMs", averageRecoveryTimeMs);
         });
     }
 

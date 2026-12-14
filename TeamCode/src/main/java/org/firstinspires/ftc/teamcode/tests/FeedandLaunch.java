@@ -41,6 +41,10 @@ public class FeedandLaunch extends RobotOpMode {
             // Set target RPM up by 10
             if (gamepad1.dpadDownWasReleased()) flywheel.setTarget(flywheel.getTarget() - 10);
 
+            if (flywheel.wasShotFiredThisLoop()) {
+                leds.signalShotFired().schedule();
+            }
+
             context.telemetry.addData("Flywheel/velocity", flywheel.getVelocity());
             context.telemetry.addData("Flywheel/target", flywheel.getTarget());
 

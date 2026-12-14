@@ -61,6 +61,11 @@ public class Leds {
     }
 
 
+    public Command shotFired() {
+        return instant(() -> mode = Mode.SHOT_FIRED).requiring(blinkin);
+    }
+
+
     public Command signalEndgame() {
         return endgame().then(waitMs(3000)).then(teamColors()).setConflictBehavior(ConflictBehavior.OVERRIDE);
     }
@@ -71,6 +76,10 @@ public class Leds {
 
     public Command signalNotShootableZone() {
         return notShootableZone().then(waitMs(500)).then(teamColors()).setConflictBehavior(ConflictBehavior.OVERRIDE);
+    }
+
+    public Command signalShotFired() {
+        return shotFired().then(waitMs(125)).then(teamColors()).setConflictBehavior(ConflictBehavior.OVERRIDE);
     }
 
      public Command periodic(Intake.Mode intakeMode) {
@@ -107,18 +116,21 @@ public class Leds {
                     case READY_TO_LAUNCH:
                         blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.CP1_2_TWINKLES);
                         break;
+                    case SHOT_FIRED:
+                        blinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.GREEN);
+                        break;
                 }
 
-                if (mode != Leds.Mode.ENDGAME && mode != Leds.Mode.NOT_SHOOTABLE_ZONE && mode != Leds.Mode.HIVE_DETECTED) {
+                if (mode != Mode.ENDGAME && mode != Mode.NOT_SHOOTABLE_ZONE && mode != Mode.HIVE_DETECTED && mode!=Mode.SHOT_FIRED) {
 
                     if (intakeMode == Intake.Mode.LAUNCH_TRANSFER_ONLY || intakeMode == Intake.Mode.LAUNCH_FULLINTAKE) {
-                        setMode(Leds.Mode.LAUNCHING);
+                        setMode(Mode.LAUNCHING);
                     } else if (RobotConstants.readyToLaunch) {
-                        setMode(Leds.Mode.READY_TO_LAUNCH);
+                        setMode(Mode.READY_TO_LAUNCH);
                     } else if (intakeMode == Intake.Mode.INTAKE) {
-                        setMode(Leds.Mode.INTAKING);
+                        setMode(Mode.INTAKING);
                     } else if (intakeMode == Intake.Mode.REVERSE) {
-                        setMode(Leds.Mode.REVERSING);
+                        setMode(Mode.REVERSING);
                     } else setMode(Mode.TEAM_COLORS);
                 }
 
@@ -127,6 +139,6 @@ public class Leds {
     }
 
     public enum Mode {
-        OFF, TEAM_COLORS, INTAKING, REVERSING, LAUNCHING, HIVE_DETECTED, ENDGAME, NOT_SHOOTABLE_ZONE, READY_TO_LAUNCH
+        OFF, TEAM_COLORS, INTAKING, REVERSING, LAUNCHING, SHOT_FIRED, HIVE_DETECTED, ENDGAME, NOT_SHOOTABLE_ZONE, READY_TO_LAUNCH
     }
 }
