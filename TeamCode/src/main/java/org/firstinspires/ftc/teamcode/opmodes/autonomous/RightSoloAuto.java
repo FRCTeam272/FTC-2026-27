@@ -33,7 +33,7 @@ import org.firstinspires.ftc.teamcode.controllers.ShootingController;
 import org.firstinspires.ftc.teamcode.util.RobotConstants;
 import org.firstinspires.ftc.teamcode.util.RobotOpMode;
 
-@Disabled
+// @Disabled
 @Autonomous
 public class RightSoloAuto extends RobotOpMode {
     private ElapsedTime autoTimer = new ElapsedTime();
@@ -228,12 +228,11 @@ public class RightSoloAuto extends RobotOpMode {
                 instant(autoTimer::reset),
                 race(
                         waitMs(27000),
-                                sequential(
-                                        initialRoutine
+                        initialRoutine
                 ),
                         say("parking"),
                 dynamicParkPath //Ditches to park via path dependent on where it is currently located
-        ));
+        );
 
     }
 

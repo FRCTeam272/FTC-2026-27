@@ -30,7 +30,7 @@ public class LeftCorner extends RobotOpMode {
 
     private final Pose start = poseFactory.of(22.25 - SIDE_OFFSET, 141.5 - FRONT_OFFSET, 90);
 
-    private final Pose toPark = poseFactory.of(5 + SIDE_OFFSET, 141.5 - 19, 90); // 93 for Right Side of park zone, 122 for Left Side
+    private final Pose toPark = poseFactory.of(3.5 + SIDE_OFFSET, 141.5 - 19, 90); // 93 for Right Side of park zone, 122 for Left Side
 
 
 
